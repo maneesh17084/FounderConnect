@@ -1,0 +1,53 @@
+id,startup_id,name,role,background,education,previous_companies,source_url
+1,1,Vivek Raghavan,Co-founder,"Co-founded Sarvam AI in August 2023; previously associated with AI4Bharat at IIT Madras.",,AI4Bharat,https://en.wikipedia.org/wiki/Sarvam_AI
+2,1,Pratyush Kumar,Co-founder,"Co-founded Sarvam AI in August 2023; previously associated with AI4Bharat at IIT Madras. Public spokesperson on Sarvam's model and compute strategy.",,AI4Bharat,https://en.wikipedia.org/wiki/Sarvam_AI
+3,2,Awais Ahmed,Co-founder,"Co-founded Pixxel in 2019 while studying at BITS Pilani. As an undergraduate he was a founding member and engineering lead of team Hyperloop India (SpaceX Hyperloop Pod Competition finalist, 2017). Named to MIT Innovators Under 35 (2023) and Fortune 40 Under 40 (2022).",BITS Pilani,Hyperloop India,https://en.wikipedia.org/wiki/Pixxel
+4,2,Kshitij Khandelwal,Co-founder,"Co-founded Pixxel in 2019 while studying at BITS Pilani, to provide high-resolution hyperspectral satellite data.",BITS Pilani,,https://en.wikipedia.org/wiki/Pixxel
+5,3,Pawan Kumar Chandana,Co-founder,"Former ISRO scientist who co-founded Skyroot Aerospace in 2018.",,ISRO,https://en.wikipedia.org/wiki/Skyroot_Aerospace
+6,3,Naga Bharath Daka,Co-founder,"Former ISRO scientist who co-founded Skyroot Aerospace in 2018.",,ISRO,https://en.wikipedia.org/wiki/Skyroot_Aerospace
+7,4,Srinath Ravichandran,Co-founder & CEO,"Co-founded AgniKul Cosmos within IIT Madras; leads work on multi-engine firing and stage separation after the Agnibaan SOrTeD mission.",IIT Madras (incubated),,https://en.wikipedia.org/wiki/Agnikul_Cosmos
+8,4,Moin SPM,Co-founder,"Co-founded AgniKul Cosmos within IIT Madras.",IIT Madras (incubated),,https://en.wikipedia.org/wiki/Agnikul_Cosmos
+9,4,Satyanarayanan Chakravarthy,Co-founder,"Co-founded AgniKul Cosmos within IIT Madras.",IIT Madras,,https://en.wikipedia.org/wiki/Agnikul_Cosmos
+10,4,Janardhana Raju,Co-founder,"Co-founded AgniKul Cosmos within IIT Madras.",IIT Madras (incubated),,https://en.wikipedia.org/wiki/Agnikul_Cosmos
+11,5,Abhinav Asthana,Co-founder & CEO,"Started Postman in 2012 as a side project to simplify API testing while working as a software engineer at Yahoo Bangalore.",,Yahoo,https://en.wikipedia.org/wiki/Postman_(software)
+12,5,Ankit Sobti,Co-founder & CTO,"Former Yahoo colleague of Abhinav Asthana, recruited to co-found Postman, Inc. as the app grew to 500,000 users without marketing.",,Yahoo,https://en.wikipedia.org/wiki/Postman_(software)
+13,5,Abhijit Kane,Co-founder,"Former Yahoo colleague of Abhinav Asthana who co-founded Postman, Inc.",,Yahoo,https://en.wikipedia.org/wiki/Postman_(software)
+14,6,Ritesh Arora,Co-founder,"Co-founded BrowserStack in 2011; the idea grew out of a consulting project called Downcase.",IIT Bombay,Downcase,https://en.wikipedia.org/wiki/BrowserStack
+15,6,Nakul Aggarwal,Co-founder,"Co-founded BrowserStack in 2011; the idea grew out of a consulting project called Downcase.",IIT Bombay,Downcase,https://en.wikipedia.org/wiki/BrowserStack
+16,7,Girish Mathrubootham,Co-founder & Executive Chairman,"Former Zoho employee who co-founded Freshworks (as Freshdesk) in Chennai in 2010; moved from CEO to executive chairman.",,Zoho,https://en.wikipedia.org/wiki/Freshworks
+17,7,Shan Krishnasamy,Co-founder,"Former Zoho employee who co-founded Freshworks (as Freshdesk) in Chennai in 2010.",,Zoho,https://en.wikipedia.org/wiki/Freshworks
+18,8,Raghu Ravinutala,Co-founder & CEO,"Left a full-time job to co-found Yellow.ai (then Yellow Messenger) in Bangalore in 2016; named among the top 50 SaaS CEOs by The Software Report in 2023.",,,https://en.wikipedia.org/wiki/Yellow.ai
+19,8,Jaya Kishore Reddy Gollareddy,Co-founder,"Left a full-time job to co-found Yellow.ai in Bangalore in 2016.",,,https://en.wikipedia.org/wiki/Yellow.ai
+20,8,Rashid Khan,Co-founder,"Met the other founders at a college hackathon and joined Yellow.ai; Forbes India and Forbes Asia 30 Under 30 (2022).",,,https://en.wikipedia.org/wiki/Yellow.ai
+21,9,Aakrit Vaish,Co-founder,"Co-founded Haptik in August 2013; Haptik was later majority-acquired by Reliance Jio (2019).",,,https://en.wikipedia.org/wiki/Haptik
+22,9,Swapan Rajdev,Co-founder,"Co-founded Haptik in August 2013.",,,https://en.wikipedia.org/wiki/Haptik
+23,10,Nithin Kamath,Co-founder,"Founded and bootstrapped Zerodha in 2010 with his brother Nikhil; Zerodha set up the Rainmatter fund (2014) and the FLOSS Fund for open source (2024).",,,https://en.wikipedia.org/wiki/Zerodha
+24,10,Nikhil Kamath,Co-founder,"Co-founded and bootstrapped Zerodha in 2010 with his brother Nithin.",,,https://en.wikipedia.org/wiki/Zerodha
+25,11,Kunal Shah,Founder,"Started CRED in 2018 as a reward-based credit card payments app. In June 2026 stepped down as CEO to become global head of WhatsApp as part of Meta's investment in CRED.",,,https://en.wikipedia.org/wiki/Cred_(company)
+26,12,Sameer Nigam,Co-founder & CEO,"Co-founded PhonePe in December 2015 and was appointed its CEO.",,,https://en.wikipedia.org/wiki/PhonePe
+27,12,Rahul Chari,Co-founder,"Co-founded PhonePe in December 2015.",,,https://en.wikipedia.org/wiki/PhonePe
+28,12,Burzin Engineer,Co-founder,"Co-founded PhonePe in December 2015.",,,https://en.wikipedia.org/wiki/PhonePe
+29,13,Aadit Palicha,Co-founder,"Started KiranaKart with Kaivalya Vohra at 17 and relaunched it as Zepto in 2021; left Stanford University to build the company.",Stanford University (did not complete),KiranaKart,https://en.wikipedia.org/wiki/Zepto_(company)
+30,13,Kaivalya Vohra,Co-founder,"Started KiranaKart with Aadit Palicha at 17 and relaunched it as Zepto in 2021; left Stanford University to build the company.",Stanford University (did not complete),KiranaKart,https://en.wikipedia.org/wiki/Zepto_(company)
+31,14,Vidit Aatrey,Co-founder,"IIT Delhi graduate who co-founded Meesho (Fashnear Technologies) in December 2015.",IIT Delhi,,https://en.wikipedia.org/wiki/Meesho
+32,14,Sanjeev Barnwal,Co-founder,"IIT Delhi graduate who co-founded Meesho (Fashnear Technologies) in December 2015.",IIT Delhi,,https://en.wikipedia.org/wiki/Meesho
+33,15,Sriharsha Majety,Co-founder,"Built Bundl, a courier e-commerce site, in 2013 with Nandan Reddy, then pivoted to launch Swiggy in August 2014.",,Bundl,https://en.wikipedia.org/wiki/Swiggy
+34,15,Nandan Reddy,Co-founder,"Built Bundl with Sriharsha Majety in 2013, then co-launched Swiggy in August 2014.",,Bundl,https://en.wikipedia.org/wiki/Swiggy
+35,15,Rahul Jaimini,Co-founder,"Formerly with Myntra; joined Majety and Reddy to launch Swiggy in August 2014.",,Myntra,https://en.wikipedia.org/wiki/Swiggy
+36,16,Deepinder Goyal,Co-founder,"Launched FoodieBay (later Zomato) in 2008 with Pankaj Chaddah while working at Bain & Company; EY Entrepreneur of the Year 2025.",,Bain & Company,https://en.wikipedia.org/wiki/Zomato
+37,16,Pankaj Chaddah,Co-founder,"Co-launched FoodieBay (later Zomato) in 2008 while working at Bain & Company.",,Bain & Company,https://en.wikipedia.org/wiki/Zomato
+38,17,Abhiraj Singh Bhal,Co-founder,"Co-founded UrbanClap (now Urban Company) in October 2014.",,,https://en.wikipedia.org/wiki/Urban_Company
+39,17,Varun Khaitan,Co-founder,"Co-founded UrbanClap (now Urban Company) in October 2014.",,,https://en.wikipedia.org/wiki/Urban_Company
+40,17,Raghav Chandra,Co-founder,"Co-founded UrbanClap (now Urban Company) in October 2014.",,,https://en.wikipedia.org/wiki/Urban_Company
+41,18,Aravind Sanka,Co-founder,"IIT alumnus who co-founded Rapido (as theKarrier) in 2015.",IIT,theKarrier,https://en.wikipedia.org/wiki/Rapido_(company)
+42,18,Pavan Guntupalli,Co-founder,"IIT alumnus who co-founded Rapido (as theKarrier) in 2015.",IIT,theKarrier,https://en.wikipedia.org/wiki/Rapido_(company)
+43,18,SR Rishikesh,Co-founder,"PES University alumnus who co-founded Rapido (as theKarrier) in 2015.",PES University,theKarrier,https://en.wikipedia.org/wiki/Rapido_(company)
+44,19,Tarun Mehta,Co-founder,"Co-founded Ather Energy in 2013; early funding came through the Technology Development Board and IIT Madras.",,,https://en.wikipedia.org/wiki/Ather_Energy
+45,19,Swapnil Jain,Co-founder,"Co-founded Ather Energy in 2013 with Tarun Mehta.",,,https://en.wikipedia.org/wiki/Ather_Energy
+46,20,Mohit Kumar,Co-founder,"Co-founded Ultrahuman in 2019; previously co-founded Runnr (2015), a food delivery startup later acquired by Zomato.",,Runnr,https://en.wikipedia.org/wiki/Ultrahuman
+47,20,Vatsal Singhal,Co-founder,"Co-founded Ultrahuman in 2019; previously co-founded Runnr (2015), later acquired by Zomato.",,Runnr,https://en.wikipedia.org/wiki/Ultrahuman
+48,21,Gaurav Munjal,Co-founder,"Started Unacademy as a YouTube channel in 2015 while an engineering student in Mumbai, then launched the app with Hemesh Singh and Roman Saini.",Engineering (Mumbai),,https://en.wikipedia.org/wiki/Unacademy
+49,21,Hemesh Singh,Co-founder,"Co-launched the Unacademy app in December 2015 with Gaurav Munjal and Roman Saini.",,,https://en.wikipedia.org/wiki/Unacademy
+50,21,Roman Saini,Co-founder,"Co-launched the Unacademy app in December 2015 with Gaurav Munjal and Hemesh Singh.",,,https://en.wikipedia.org/wiki/Unacademy
+51,22,Alakh Pandey,Co-founder,"Educator from Prayagraj who started the Physics Wallah YouTube channel in 2016 and turned it into a company in 2020.",,,https://en.wikipedia.org/wiki/Physics_Wallah
+52,22,Prateek Maheshwari,Co-founder,"Co-founded Physics Wallah as a company with Alakh Pandey in 2020 and built the Physics Wallah app.",,,https://en.wikipedia.org/wiki/Physics_Wallah

@@ -1,0 +1,78 @@
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+from . import config
+from .database import SessionLocal
+from .models import Founder, Startup
+from .routes import emails, founders, outreach, profiles
+from .seed import ensure_seeded
+from .services import dev_inbox, llm, textsim
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    ensure_seeded()
+    print("Local test inbox:", dev_inbox.start())
+    yield
+    dev_inbox.stop()
+
+
+app = FastAPI(title="FounderConnect API", version="1.0.0", lifespan=lifespan)
+app.add_middleware(CORSMiddleware, allow_origins=config.CORS_ORIGINS, allow_credentials=True,
+                   allow_methods=["*"], allow_headers=["*"])
+
+for r in (profiles.router, founders.router, outreach.router, emails.router):
+    app.include_router(r)
+
+
+@app.get("/api/health")
+def health():
+    return {"ok": True}
+
+
+@app.get("/api/system/status")
+def system_status():
+    db = SessionLocal()
+    try:
+        counts = {"startups": db.query(Startup).count(), "founders": db.query(Founder).count()}
+    finally:
+        db.close()
+    return {
+        "llm": llm.status(),
+        "semantic_method": textsim.method_name(),
+        "smtp": {"host": config.SMTP_HOST, "port": config.SMTP_PORT,
+                 "local": config.SMTP_MODE == "capture" or config.SMTP_HOST in ("localhost", "127.0.0.1"),
+                 "mode": config.SMTP_MODE,
+                 "dev_inbox": dev_inbox.state()},
+        "test_recipient": config.TEST_RECIPIENT,
+        "hosting": "vercel" if config.ON_VERCEL else "local",
+        # SQLite in /tmp on Vercel lives only as long as one function instance.
+        "storage": "ephemeral" if config.ON_VERCEL and config.DATABASE_URL.startswith("sqlite") else "persistent",
+        "data": counts,
+    }
+
+
+@app.get("/api/dev/inbox")
+def dev_inbox_messages():
+    """Messages caught by the built-in local SMTP catcher (empty when using external SMTP)."""
+    return dev_inbox.list_messages()
+
+
+# Serve the built frontend (npm run build) from the same process, so a single
+# `uvicorn app.main:app` is a complete deployment. In dev, Vite serves the UI.
+if config.FRONTEND_DIST.exists():
+    app.mount("/assets", StaticFiles(directory=config.FRONTEND_DIST / "assets"), name="assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def spa(full_path: str):
+        if full_path.startswith("api/"):
+            from fastapi import HTTPException
+            raise HTTPException(404, "Not found")
+        target = config.FRONTEND_DIST / full_path
+        if full_path and target.is_file() and config.FRONTEND_DIST in target.resolve().parents:
+            return FileResponse(target)
+        return FileResponse(config.FRONTEND_DIST / "index.html")

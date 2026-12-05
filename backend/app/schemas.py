@@ -1,0 +1,79 @@
+from typing import Literal
+
+from pydantic import BaseModel, EmailStr, Field, field_validator
+
+
+class EducationItem(BaseModel):
+    degree: str = ""
+    institution: str = ""
+    year: str = ""
+
+
+class ExperienceItem(BaseModel):
+    title: str = ""
+    company: str = ""
+    duration: str = ""
+    summary: str = ""
+
+
+class ProjectItem(BaseModel):
+    name: str = ""
+    description: str = ""
+
+
+class CandidateIn(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    email: str = ""
+    phone: str = ""
+    location: str = ""
+    headline: str = Field("", max_length=200)
+    education: list[EducationItem] = []
+    experience: list[ExperienceItem] = []
+    projects: list[ProjectItem] = []
+    skills: list[str] = []
+    interests: list[str] = []
+    links: list[str] = []
+    summary: str = Field("", max_length=2000)
+
+    @field_validator("skills", "interests", "links")
+    @classmethod
+    def _trim(cls, v):
+        return [s.strip()[:80] for s in v if s and s.strip()][:40]
+
+
+class PreferencesIn(BaseModel):
+    preferred_role: str = ""
+    industries: list[str] = []
+    locations: list[str] = []
+    work_mode: str = "Any"
+    stages: list[str] = []
+    goal: Literal["internship", "full-time", "advice"] = "internship"
+
+
+class SaveFounderIn(BaseModel):
+    candidate_id: int
+    founder_id: int
+
+
+class GenerateEmailIn(BaseModel):
+    candidate_id: int
+    founder_id: int
+    tone: Literal["professional", "friendly", "concise"] = "professional"
+
+
+class UpdateDraftIn(BaseModel):
+    subject: str = Field(min_length=1, max_length=200)
+    body: str = Field(min_length=1, max_length=5000)
+    tone: str | None = None
+
+
+class TestSendIn(BaseModel):
+    recipient: EmailStr | None = None
+
+
+OutreachStatus = Literal["saved", "draft", "test_sent", "replied", "follow_up", "no_response", "closed"]
+
+
+class StatusIn(BaseModel):
+    status: OutreachStatus
+    note: str = Field("", max_length=1000)

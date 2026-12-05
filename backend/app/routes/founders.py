@@ -1,0 +1,101 @@
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.orm import Session, joinedload
+
+from ..database import get_db
+from ..models import Candidate, Contact, Founder, Outreach
+from ..serializers import candidate_dict, founder_dict, outreach_dict
+from ..services.email_finder import find_email
+from ..services.matching import rank_founders
+
+router = APIRouter(prefix="/api", tags=["founders"])
+
+
+def all_founders(db: Session) -> list[Founder]:
+    return db.query(Founder).options(joinedload(Founder.startup), joinedload(Founder.contact)).order_by(Founder.id).all()
+
+
+def matches_for(db: Session, cand: Candidate) -> tuple[list[dict], dict[int, dict]]:
+    founders = all_founders(db)
+    fdicts = {f.id: founder_dict(f) for f in founders}
+    c = candidate_dict(cand)
+    ranked = rank_founders(c, c["preferences"] or {}, list(fdicts.values()))
+    return ranked, fdicts
+
+
+@router.get("/founders")
+def list_founders(q: str = "", industry: str = "", db: Session = Depends(get_db)):
+    out = []
+    for f in all_founders(db):
+        d = founder_dict(f)
+        hay = f"{d['name']} {d['startup']['name']} {d['startup']['description']}".lower()
+        if q and q.lower() not in hay:
+            continue
+        if industry and d["startup"]["industry"] != industry:
+            continue
+        out.append(d)
+    return out
+
+
+@router.get("/founders/{fid}")
+def get_founder(fid: int, candidate_id: int | None = None, db: Session = Depends(get_db)):
+    f = db.get(Founder, fid)
+    if not f:
+        raise HTTPException(404, "Founder not found")
+    d = founder_dict(f)
+    d["cofounders"] = [{"id": o.id, "name": o.name, "role": o.role} for o in f.startup.founders if o.id != f.id]
+    d["match"] = None
+    d["outreach"] = None
+    if candidate_id:
+        cand = db.get(Candidate, candidate_id)
+        if cand:
+            ranked, _ = matches_for(db, cand)
+            d["match"] = next((m for m in ranked if m["founder_id"] == fid), None)
+            d["rank"] = next((i + 1 for i, m in enumerate(ranked) if m["founder_id"] == fid), None)
+            d["total"] = len(ranked)
+            o = db.query(Outreach).filter_by(candidate_id=candidate_id, founder_id=fid).first()
+            d["outreach"] = outreach_dict(o) if o else None
+    return d
+
+
+@router.post("/founders/{fid}/recheck-email")
+def recheck_email(fid: int, db: Session = Depends(get_db)):
+    f = db.get(Founder, fid)
+    if not f:
+        raise HTTPException(404, "Founder not found")
+    res = find_email(f.name, f.startup.domain, dns_checks=True)
+    c = f.contact or Contact(founder_id=f.id)
+    c.best_guess, c.candidates, c.status = res["best_guess"], res["candidates"], res["status"]
+    c.mx_hosts, c.notes, c.domain, c.checked_at = res["mx_hosts"], res["notes"], f.startup.domain, res.get("checked_at")
+    db.add(c)
+    db.commit()
+    db.refresh(f)
+    return founder_dict(f)["contact"]
+
+
+@router.get("/matches/{candidate_id}")
+def get_matches(candidate_id: int, q: str = "", industry: str = "", location: str = "",
+                min_score: int = Query(0, ge=0, le=100), saved_only: bool = False,
+                db: Session = Depends(get_db)):
+    cand = db.get(Candidate, candidate_id)
+    if not cand:
+        raise HTTPException(404, "Profile not found")
+    ranked, fdicts = matches_for(db, cand)
+    outreach = {o.founder_id: o for o in db.query(Outreach).filter_by(candidate_id=candidate_id)}
+    out = []
+    for rank, m in enumerate(ranked, start=1):
+        f = fdicts[m["founder_id"]]
+        s = f["startup"]
+        if q and q.lower() not in f"{f['name']} {s['name']} {' '.join(s['tags'])}".lower():
+            continue
+        if industry and s["industry"] != industry:
+            continue
+        if location and location.lower() not in s["location"].lower():
+            continue
+        if m["match_score"] < min_score:
+            continue
+        o = outreach.get(f["id"])
+        if saved_only and not (o and o.saved):
+            continue
+        out.append({**m, "rank": rank, "founder": f,
+                    "outreach": {"id": o.id, "status": o.status, "saved": o.saved} if o else None})
+    return {"total": len(ranked), "count": len(out), "results": out}

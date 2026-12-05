@@ -1,0 +1,177 @@
+import { Clock, Inbox, RefreshCw, Send, Trash2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { api } from '../api'
+import { Avatar, Badge, Button, Card, Empty, ErrorBox, PageHeader, STATUS, Spinner, cx } from '../components/ui'
+import { useApp } from '../state'
+
+const AFTER_SEND = ['test_sent', 'replied', 'follow_up', 'no_response', 'closed']
+const BEFORE_SEND = ['saved', 'draft', 'closed']
+const ORDER = ['saved', 'draft', 'test_sent', 'follow_up', 'replied', 'no_response', 'closed']
+
+const fmt = (iso) => (iso ? new Date(iso + (iso.endsWith('Z') || iso.includes('+') ? '' : 'Z')).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '—')
+
+function Pipeline() {
+  const { candidateId, notify } = useApp()
+  const [rows, setRows] = useState(null)
+  const [error, setError] = useState('')
+  const [filter, setFilter] = useState('')
+  const load = () => api.outreach(candidateId).then(setRows).catch((e) => setError(e.message))
+  useEffect(() => { load() }, [candidateId]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const change = async (o, status) => {
+    if (status === o.status) return
+    let note = ''
+    if (status === 'replied') note = window.prompt('Optional: note about the reply', '') || ''
+    try {
+      const u = await api.setStatus(o.id, status, note)
+      setRows((r) => r.map((x) => (x.id === o.id ? { ...x, ...u } : x)))
+      notify(`Marked as ${STATUS[status].label}.`)
+    } catch (e) {
+      notify(e.message, 'error')
+    }
+  }
+  const remove = async (o) => {
+    if (!window.confirm(`Remove ${o.founder.name} from your outreach list? The draft will be deleted.`)) return
+    await api.deleteOutreach(o.id)
+    setRows((r) => r.filter((x) => x.id !== o.id))
+  }
+
+  if (error) return <ErrorBox onRetry={load}>{error}</ErrorBox>
+  if (!rows) return <Spinner label="Loading outreach…" />
+  if (!rows.length)
+    return (
+      <Empty icon={Send} title="Nothing tracked yet" action={<Link to="/discover"><Button>Discover founders</Button></Link>}>
+        Save a founder or generate an email and it will appear here.
+      </Empty>
+    )
+
+  const counts = Object.fromEntries(ORDER.map((s) => [s, rows.filter((r) => r.status === s).length]))
+  const shown = filter ? rows.filter((r) => r.status === filter) : rows
+  return (
+    <div>
+      <div className="mb-4 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+        {ORDER.map((s) => (
+          <button key={s} onClick={() => setFilter(filter === s ? '' : s)}
+            className={cx('card px-4 py-3 text-left transition', filter === s ? 'border-brand-500 ring-2 ring-brand-100' : 'hover:border-slate-300')}>
+            <div className="text-xs text-slate-500">{STATUS[s].label}</div>
+            <div className="text-2xl font-semibold">{counts[s]}</div>
+          </button>
+        ))}
+      </div>
+      <Card className="overflow-x-auto">
+        <table className="w-full min-w-[720px] text-sm">
+          <thead className="border-b border-slate-200 bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+            <tr>
+              <th className="px-4 py-3 font-medium">Founder</th>
+              <th className="px-4 py-3 font-medium">Match</th>
+              <th className="px-4 py-3 font-medium">Subject</th>
+              <th className="px-4 py-3 font-medium">Status</th>
+              <th className="px-4 py-3 font-medium">Sent</th>
+              <th className="px-4 py-3" />
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {shown.map((o) => (
+              <tr key={o.id} className="hover:bg-slate-50/60">
+                <td className="px-4 py-3">
+                  <Link to={`/founders/${o.founder_id}`} className="flex items-center gap-3">
+                    <Avatar name={o.founder.name} size="sm" />
+                    <div>
+                      <div className="font-medium">{o.founder.name}</div>
+                      <div className="text-xs text-slate-500">{o.founder.startup.name}</div>
+                    </div>
+                  </Link>
+                </td>
+                <td className="px-4 py-3 font-medium">{o.match_score}%</td>
+                <td className="max-w-60 px-4 py-3">
+                  {o.subject ? <Link to={`/compose/${o.founder_id}`} className="line-clamp-1 text-slate-700 hover:text-brand-700">{o.subject}</Link>
+                    : <Link to={`/compose/${o.founder_id}`} className="text-brand-600 hover:underline">Write email</Link>}
+                  {o.notes && <div className="line-clamp-1 text-xs text-slate-400">{o.notes}</div>}
+                </td>
+                <td className="px-4 py-3">
+                  <div className="flex items-center gap-2">
+                    <label className="sr-only" htmlFor={`st-${o.id}`}>Status</label>
+                    <select id={`st-${o.id}`} value={o.status} onChange={(e) => change(o, e.target.value)}
+                      className="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs">
+                      {(o.sent_at ? AFTER_SEND : BEFORE_SEND).map((s) => (
+                        <option key={s} value={s}>{STATUS[s].label}</option>
+                      ))}
+                    </select>
+                    {o.follow_up_due && <Badge color="violet"><Clock className="size-3" />Follow-up due</Badge>}
+                  </div>
+                </td>
+                <td className="px-4 py-3 text-slate-500">{fmt(o.sent_at)}</td>
+                <td className="px-4 py-3 text-right">
+                  <button onClick={() => remove(o)} className="text-slate-400 hover:text-red-600" aria-label={`Remove ${o.founder.name}`}><Trash2 className="size-4" /></button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
+      <p className="mt-3 text-xs text-slate-500">
+        "Test sent" is set only after the SMTP server accepts the message. Replies are tracked manually here since the assignment forbids emailing real founders; in production this would read the inbox (IMAP or Gmail API).
+      </p>
+    </div>
+  )
+}
+
+function TestInbox() {
+  const { status } = useApp()
+  const [msgs, setMsgs] = useState(null)
+  const [open, setOpen] = useState(null)
+  const load = () => api.devInbox().then((m) => { setMsgs(m); setOpen((o) => o || m[0]?.id) }).catch(() => setMsgs([]))
+  useEffect(() => { load() }, [])
+  const state = status?.smtp?.dev_inbox
+  if (!msgs) return <Spinner />
+  if (state === 'disabled')
+    return <Empty icon={Inbox} title="External SMTP configured">Test emails are delivered to {status.test_recipient}. Check that inbox.</Empty>
+  if (state === 'external')
+    return <Empty icon={Inbox} title="Using Mailpit">Another SMTP catcher is running on port {status.smtp.port}. Open <a className="text-brand-600 underline" href="http://localhost:8025" target="_blank" rel="noreferrer">localhost:8025</a> to see your test emails.</Empty>
+  if (!msgs.length) return <Empty icon={Inbox} title="Test inbox is empty">Emails you send from the composer land here. They are never delivered to a real address.</Empty>
+  const cur = msgs.find((m) => m.id === open) || msgs[0]
+  return (
+    <div className="grid gap-4 lg:grid-cols-5">
+      <Card className="divide-y divide-slate-100 lg:col-span-2">
+        <div className="flex items-center justify-between px-4 py-3 text-sm">
+          <span className="font-medium">{msgs.length} message{msgs.length !== 1 && 's'}</span>
+          <button onClick={load} className="text-slate-500 hover:text-slate-800" aria-label="Refresh"><RefreshCw className="size-4" /></button>
+        </div>
+        {msgs.map((m) => (
+          <button key={m.id} onClick={() => setOpen(m.id)} className={cx('block w-full px-4 py-3 text-left', cur.id === m.id ? 'bg-brand-50' : 'hover:bg-slate-50')}>
+            <div className="line-clamp-1 text-sm font-medium">{m.subject}</div>
+            <div className="text-xs text-slate-500">to {m.to} · {m.date}</div>
+          </button>
+        ))}
+      </Card>
+      <Card className="p-5 lg:col-span-3">
+        <div className="border-b border-slate-100 pb-3 text-sm">
+          <div className="font-semibold">{cur.subject}</div>
+          <div className="text-xs text-slate-500">From {cur.from} → {cur.to}</div>
+          <div className="text-xs text-slate-400">{cur.date}</div>
+        </div>
+        <pre className="mt-4 whitespace-pre-wrap font-sans text-sm leading-relaxed text-slate-700">{cur.body}</pre>
+      </Card>
+    </div>
+  )
+}
+
+export default function Outreach() {
+  const [params, setParams] = useSearchParams()
+  const tab = params.get('tab') || 'pipeline'
+  return (
+    <div>
+      <PageHeader title="Outreach activity" subtitle="Who you contacted and what happened next." />
+      <div className="mb-6 flex gap-1 border-b border-slate-200" role="tablist">
+        {[['pipeline', 'Pipeline', Send], ['inbox', 'Test inbox', Inbox]].map(([k, label, Icon]) => (
+          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setParams(k === 'pipeline' ? {} : { tab: k })}
+            className={cx('-mb-px flex items-center gap-2 border-b-2 px-4 py-2 text-sm font-medium', tab === k ? 'border-brand-600 text-brand-700' : 'border-transparent text-slate-500 hover:text-slate-800')}>
+            <Icon className="size-4" />{label}
+          </button>
+        ))}
+      </div>
+      {tab === 'pipeline' ? <Pipeline /> : <TestInbox />}
+    </div>
+  )
+}
