@@ -91,5 +91,7 @@ def list_messages(candidate_id: int | None = None, limit: int = 50) -> list[dict
             "id": path.stem, "subject": " ".join(str(msg["Subject"] or "").split()), "from": str(msg["From"] or ""),
             "to": str(msg["To"] or "").strip(),
             "date": msg["Date"] or path.stem, "body": body.get_content() if body else "",
+            "attachments": [{"filename": a.get_filename() or "attachment", "type": a.get_content_type(),
+                             "size": len(a.get_payload(decode=True) or b"")} for a in msg.iter_attachments()],
         })
     return out

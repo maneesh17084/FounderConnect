@@ -1,5 +1,5 @@
-import { RotateCcw, Save } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Download, FileText, Paperclip, RotateCcw, Save, Trash2, Upload } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import PreferencesForm from '../components/PreferencesForm'
@@ -63,7 +63,8 @@ export default function Profile() {
       <div className="mb-4"><ErrorBox>{error}</ErrorBox></div>
       <div className="grid gap-6 lg:grid-cols-5">
         <Card className="p-6 lg:col-span-3"><ProfileForm value={profile} onChange={setProfile} /></Card>
-        <div className="lg:col-span-2">
+        <div className="space-y-6 lg:col-span-2">
+          <ResumeCard />
           <Card className="p-6">
             <h2 className="mb-4 font-semibold">Preferences</h2>
             <PreferencesForm value={prefs} onChange={setPrefs} />
@@ -71,5 +72,69 @@ export default function Profile() {
         </div>
       </div>
     </div>
+  )
+}
+
+function ResumeCard() {
+  const { candidate, candidateId, setCandidate, notify } = useApp()
+  const [busy, setBusy] = useState('')
+  const input = useRef()
+  const cv = candidate?.resume
+
+  const replace = async (file) => {
+    if (!file) return
+    if (!/\.(pdf|docx)$/i.test(file.name)) return notify('Please choose a PDF or DOCX file.', 'error')
+    if (file.size > 4 * 1024 * 1024) return notify('That file is larger than 4 MB.', 'error')
+    setBusy('upload')
+    try {
+      setCandidate(await api.attachResumeFile(candidateId, file))
+      notify('CV saved. It will be attached to your test emails.')
+    } catch (e) {
+      notify(e.message, 'error')
+    } finally {
+      setBusy('')
+      input.current.value = ''
+    }
+  }
+  const remove = async () => {
+    if (!window.confirm('Remove the stored CV file? Emails will be sent without an attachment.')) return
+    setBusy('remove')
+    try {
+      setCandidate(await api.removeResumeFile(candidateId))
+      notify('CV file removed.')
+    } catch (e) {
+      notify(e.message, 'error')
+    } finally {
+      setBusy('')
+    }
+  }
+
+  return (
+    <Card className="p-6">
+      <h2 className="mb-1 flex items-center gap-2 font-semibold"><Paperclip className="size-4 text-brand-600" />CV attachment</h2>
+      <p className="mb-4 text-xs text-slate-500">Attached to your test emails. Only your session can read it.</p>
+      {cv ? (
+        <div className="flex items-center gap-3 rounded-lg border border-slate-200 p-3">
+          <FileText className="size-5 shrink-0 text-slate-400" />
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-sm font-medium">{cv.filename}</div>
+            <div className="text-xs text-slate-500">{(cv.size / 1024).toFixed(0)} KB</div>
+          </div>
+          <button className="text-slate-400 hover:text-slate-700" aria-label="Download CV" title="Download"
+            onClick={() => api.downloadResumeFile(candidateId, cv.filename).catch((e) => notify(e.message, 'error'))}>
+            <Download className="size-4" />
+          </button>
+          <button className="text-slate-400 hover:text-red-600 disabled:opacity-50" aria-label="Remove CV" title="Remove" disabled={!!busy} onClick={remove}>
+            <Trash2 className="size-4" />
+          </button>
+        </div>
+      ) : (
+        <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-600">No CV file stored. Emails are sent without an attachment.</p>
+      )}
+      <input ref={input} type="file" accept=".pdf,.docx" className="hidden" onChange={(e) => replace(e.target.files[0])} />
+      <Button className="mt-3" variant="secondary" size="sm" icon={Upload} loading={busy === 'upload'} onClick={() => input.current.click()}>
+        {cv ? 'Replace file' : 'Upload CV file'}
+      </Button>
+    </Card>
   )
 }

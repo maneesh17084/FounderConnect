@@ -52,6 +52,9 @@ def candidate_dict(c: Candidate) -> dict:
         "headline": c.headline, "education": c.education or [], "experience": c.experience or [],
         "projects": c.projects or [], "skills": c.skills or [], "interests": c.interests or [],
         "links": c.links or [], "summary": c.summary or "",
+        "resume": {"filename": c.resume_filename, "size": c.resume_size or 0,
+                   "uploaded_at": c.resume_uploaded_at.isoformat() if c.resume_uploaded_at else None}
+        if c.resume_filename else None,
         "preferences": {
             "preferred_role": p.preferred_role, "industries": p.industries or [], "locations": p.locations or [],
             "work_mode": p.work_mode, "stages": p.stages or [], "goal": p.goal,

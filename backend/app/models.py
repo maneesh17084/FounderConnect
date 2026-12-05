@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, Column, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, Boolean
-from sqlalchemy.orm import relationship
+from sqlalchemy import JSON, Boolean, Column, DateTime, ForeignKey, Integer, LargeBinary, String, Text, UniqueConstraint
+from sqlalchemy.orm import deferred, relationship
 
 from .database import Base
 
@@ -26,6 +26,14 @@ class Candidate(Base):
     links = Column(JSON, default=list)          # ["https://github.com/..."]
     summary = Column(Text, default="")          # free-text "about me" answer
     session_hash = Column(String(64), default="", index=True)  # sha256 of the anonymous session token
+    # The CV file itself, kept only so it can be attached to test emails. Stored in the
+    # database (works on Vercel/Postgres, no file storage needed), deferred so the
+    # bytes are loaded only when an email is actually sent or the file downloaded.
+    resume_filename = Column(String, default="")
+    resume_mime = Column(String, default="")
+    resume_size = Column(Integer, default=0)
+    resume_uploaded_at = Column(DateTime(timezone=True))
+    resume_data = deferred(Column(LargeBinary))
     created_at = Column(DateTime(timezone=True), default=utcnow)
     updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 

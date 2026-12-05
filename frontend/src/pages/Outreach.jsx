@@ -1,4 +1,4 @@
-import { Clock, Columns3, Download, Inbox, RefreshCw, Rows3, Search, Send, Trash2 } from 'lucide-react'
+import { Clock, Columns3, Download, Inbox, Paperclip, RefreshCw, Rows3, Search, Send, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../api'
@@ -191,7 +191,7 @@ function TestInbox() {
         {msgs.map((m) => (
           <button key={m.id} onClick={() => setOpen(m.id)} className={cx('block w-full px-4 py-3 text-left', cur.id === m.id ? 'bg-brand-50' : 'hover:bg-slate-50')}>
             <div className="line-clamp-1 text-sm font-medium">{m.subject}</div>
-            <div className="text-xs text-slate-500">to {m.to} · {m.date}</div>
+            <div className="flex items-center gap-1 text-xs text-slate-500">{m.attachments?.length > 0 && <Paperclip className="size-3" />}to {m.to} · {m.date}</div>
           </button>
         ))}
       </Card>
@@ -202,6 +202,15 @@ function TestInbox() {
           <div className="text-xs text-slate-400">{cur.date}</div>
         </div>
         <pre className="mt-4 whitespace-pre-wrap font-sans text-sm leading-relaxed text-slate-700">{cur.body}</pre>
+        {cur.attachments?.length > 0 && (
+          <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-3">
+            {cur.attachments.map((a) => (
+              <span key={a.filename} className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs">
+                <Paperclip className="size-3.5 text-slate-500" />{a.filename}<span className="text-slate-400">{(a.size / 1024).toFixed(0)} KB</span>
+              </span>
+            ))}
+          </div>
+        )}
       </Card>
     </div>
   )

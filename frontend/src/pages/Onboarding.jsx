@@ -35,6 +35,8 @@ export default function Onboarding() {
   const [profile, setProfile] = useState(emptyProfile())
   const [prefs, setPrefs] = useState(defaultPreferences())
   const [meta, setMeta] = useState(null)
+  const [resumeFile, setResumeFile] = useState(null)
+  const [keepCv, setKeepCv] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [drag, setDrag] = useState(false)
@@ -58,6 +60,7 @@ export default function Onboarding() {
       const parsed = await api.uploadResume(file)
       const { _meta, ...rest } = parsed
       setMeta({ ..._meta, filename: file.name })
+      setResumeFile(file)
       setProfile({ ...emptyProfile(), ...rest, education: rest.education.length ? rest.education : emptyProfile().education })
       setStep(1)
     } catch (e) {
@@ -77,7 +80,15 @@ export default function Onboarding() {
       const body = cleanProfile(profile)
       const saved = candidateId && candidate ? await api.updateProfile(candidateId, body) : await api.createProfile(body)
       setCandidateId(saved.id, saved.session_token)
-      setCandidate(saved)
+      let current = saved
+      if (keepCv && resumeFile) {
+        try {
+          current = await api.attachResumeFile(saved.id, resumeFile)
+        } catch (e) {
+          notify(`Profile saved, but the CV file could not be kept for attachments: ${e.message}`, 'error')
+        }
+      }
+      setCandidate(current)
       if (saved.preferences) setPrefs(saved.preferences)
       else if (saved.interests?.length) {
         // pre-select industries that appear in the user's interests
@@ -153,7 +164,7 @@ export default function Onboarding() {
                 <PencilLine className="size-4" /> Enter my details manually instead
               </button>
               <p className="flex items-center gap-1.5 text-xs text-slate-500">
-                <ShieldCheck className="size-4" /> The file is parsed in memory and never stored.
+                <ShieldCheck className="size-4" /> Parsed in memory. The file is kept only if you choose to attach it to your emails (next step).
               </p>
             </div>
           </section>
@@ -170,6 +181,15 @@ export default function Onboarding() {
               <p className="mt-2 text-xs text-slate-500">
                 Parsed with {meta.method === 'rules+llm' ? 'rules + local AI' : 'rule-based parser'} · sections found: {meta.sections_found.join(', ') || 'none'}
               </p>
+            )}
+            {resumeFile && (
+              <label className="mt-4 flex items-start gap-3 rounded-lg border border-slate-200 bg-white p-3 text-sm">
+                <input type="checkbox" className="mt-0.5 size-4 accent-brand-600" checked={keepCv} onChange={(e) => setKeepCv(e.target.checked)} />
+                <span>
+                  <span className="font-medium">Attach {resumeFile.name} to my emails</span>
+                  <span className="block text-xs text-slate-500">The file is kept with your profile only for this, protected by your session. You can remove it any time in My profile.</span>
+                </span>
+              </label>
             )}
             <div className="card mt-6 p-6"><ProfileForm value={profile} onChange={setProfile} /></div>
             <div className="mt-4"><ErrorBox>{error}</ErrorBox></div>

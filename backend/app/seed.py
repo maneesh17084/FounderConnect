@@ -76,12 +76,18 @@ def seed(reset: bool = False, dns_checks: bool | None = None, verbose: bool = Tr
 
 
 def create_schema():
-    """create_all plus the one additive migration this project has needed so far."""
+    """create_all plus the additive column migrations added after the first release."""
     Base.metadata.create_all(bind=engine)
+    blob = "BYTEA" if engine.dialect.name == "postgresql" else "BLOB"
+    stamp = "TIMESTAMP WITH TIME ZONE" if engine.dialect.name == "postgresql" else "DATETIME"
+    added = {"session_hash": "VARCHAR(64) DEFAULT ''", "resume_filename": "VARCHAR DEFAULT ''",
+             "resume_mime": "VARCHAR DEFAULT ''", "resume_size": "INTEGER DEFAULT 0",
+             "resume_uploaded_at": stamp, "resume_data": blob}
     cols = {c["name"] for c in inspect(engine).get_columns("candidates")}
-    if "session_hash" not in cols:
-        with engine.begin() as conn:
-            conn.execute(text("ALTER TABLE candidates ADD COLUMN session_hash VARCHAR(64) DEFAULT ''"))
+    with engine.begin() as conn:
+        for name, ddl in added.items():
+            if name not in cols:
+                conn.execute(text(f"ALTER TABLE candidates ADD COLUMN {name} {ddl}"))
 
 
 def write_snapshot() -> dict:

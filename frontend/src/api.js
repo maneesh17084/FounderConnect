@@ -55,6 +55,20 @@ export const api = {
   createProfile: (p) => request('/profile', { method: 'POST', body: p }),
   startDemo: () => request('/demo', { method: 'POST' }),
   deleteProfile: (id) => request(`/profile/${id}`, { method: 'DELETE' }),
+  // Keep the CV file with the profile so it can be attached to test emails.
+  attachResumeFile: (id, file) => {
+    const form = new FormData()
+    form.append('file', file)
+    return request(`/profile/${id}/resume`, { method: 'PUT', form })
+  },
+  removeResumeFile: (id) => request(`/profile/${id}/resume`, { method: 'DELETE' }),
+  downloadResumeFile: async (id, filename) => {
+    const res = await fetch(`${BASE}/api/profile/${id}/resume`, { headers: authHeaders() })
+    if (!res.ok) throw new ApiError('Download failed', res.status)
+    const url = URL.createObjectURL(await res.blob())
+    Object.assign(document.createElement('a'), { href: url, download: filename }).click()
+    URL.revokeObjectURL(url)
+  },
   getProfile: (id) => request(`/profile/${id}`),
   updateProfile: (id, p) => request(`/profile/${id}`, { method: 'PUT', body: p }),
   savePreferences: (id, p) => request(`/profile/${id}/preferences`, { method: 'PUT', body: p }),
@@ -67,7 +81,7 @@ export const api = {
     request('/emails/generate', { method: 'POST', body: { candidate_id: cid, founder_id: fid, tone } }),
   getDraft: (oid) => request(`/emails/${oid}`),
   updateDraft: (oid, d) => request(`/emails/${oid}`, { method: 'PUT', body: d }),
-  testSend: (oid) => request(`/emails/${oid}/test-send`, { method: 'POST', body: {} }),
+  testSend: (oid, attachResume = true) => request(`/emails/${oid}/test-send`, { method: 'POST', body: { attach_resume: attachResume } }),
   outreach: (cid) => request(`/outreach/${cid}`),
   setStatus: (oid, status, note = '') => request(`/outreach/${oid}/status`, { method: 'PATCH', body: { status, note } }),
   deleteOutreach: (oid) => request(`/outreach/${oid}`, { method: 'DELETE' }),

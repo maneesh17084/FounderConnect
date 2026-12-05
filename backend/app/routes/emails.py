@@ -74,8 +74,12 @@ def test_send(oid: int, body: TestSendIn, db: Session = Depends(get_db), token: 
         raise HTTPException(400, "Draft is empty.")
     f = o.founder
     try:
+        cand = db.get(Candidate, o.candidate_id)
+        attachment = ((cand.resume_filename, cand.resume_mime, cand.resume_data)
+                      if body.attach_resume and cand.resume_filename and cand.resume_data else None)
         res = send_test_email(o.subject, o.body, recipient=body.recipient,
-                              founder_label=f"{f.name} ({f.startup.name})", candidate_id=o.candidate_id)
+                              founder_label=f"{f.name} ({f.startup.name})", candidate_id=o.candidate_id,
+                              attachment=attachment)
     except SendBlocked as e:
         log(db, o, "send_blocked", str(e))
         db.commit()
@@ -86,7 +90,8 @@ def test_send(oid: int, body: TestSendIn, db: Session = Depends(get_db), token: 
         raise HTTPException(502, str(e))
     o.status = "test_sent"
     o.sent_at = datetime.now(timezone.utc)
-    log(db, o, "test_sent", f"Delivered to test inbox {res['recipient']}")
+    log(db, o, "test_sent", f"Delivered to test inbox {res['recipient']}"
+        + (f", with {res['attachment']} attached" if res.get("attachment") else ", no attachment"))
     db.commit()
     db.refresh(o)
-    return {**outreach_dict(o), "delivered_to": res["recipient"]}
+    return {**outreach_dict(o), "delivered_to": res["recipient"], "attachment": res.get("attachment")}

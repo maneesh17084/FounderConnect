@@ -116,7 +116,7 @@ What changes on Vercel (the app detects the `VERCEL` environment variable itself
 ## Tests
 ```bash
 cd backend
-pytest -q                        # 19 tests: parser, skills, matching, email rules, sessions, full API flow
+pytest -q                        # 21 tests: parser, skills, matching, email rules, sessions, CV attachment, full API flow
 python ../scripts/check_sources.py   # verifies every source URL and that each founder is named in it
 ```
 The flow test uploads the sample CV and walks the whole flow: preferences, ranking, re-ranking after
@@ -153,10 +153,14 @@ scripts/                check_sources.py, make_sample_resume.py
 `POST /api/saved` · `POST /api/emails/generate` · `PUT /api/emails/{id}` · `POST /api/emails/{id}/test-send` ·
 `GET /api/outreach/{candidate_id}` · `PATCH /api/outreach/{id}/status` · `GET /api/dashboard/{candidate_id}` ·
 `GET /api/outreach/{candidate_id}/export.csv` · `POST /api/demo` · `DELETE /api/profile/{id}` ·
+`PUT|GET|DELETE /api/profile/{id}/resume` (CV file for attachments) ·
 `GET /api/system/status` · `GET /api/dev/inbox`
 
 ## Privacy and safety
-- CV files are parsed in memory and never written to disk. Only the reviewed profile is stored.
+- **CV attachment (opt-in).** The CV is parsed in memory. If the user leaves "Attach my CV to my emails" ticked,
+  the file is also stored with the profile (in the database, so it also works on Vercel/Postgres) and attached to
+  every test email; each send can untick it. Only the profile's own session can read or download it, and
+  **My profile → CV attachment** can replace or remove it. Deleting the profile deletes the file.
 - `.env`, the database and the local inbox are git-ignored. No secrets live in the repo.
 - Uploads are limited to 5 MB and checked by extension and magic bytes (PDF `%PDF`, DOCX `PK`).
 - "Test sent" status is set only after the SMTP server accepts the message, and cannot be set by hand.

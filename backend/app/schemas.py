@@ -69,6 +69,7 @@ class UpdateDraftIn(BaseModel):
 
 class TestSendIn(BaseModel):
     recipient: EmailStr | None = None
+    attach_resume: bool = True   # attach the candidate's stored CV, if there is one
 
 
 OutreachStatus = Literal["saved", "draft", "test_sent", "replied", "follow_up", "no_response", "closed"]

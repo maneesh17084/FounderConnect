@@ -19,7 +19,7 @@ emailing real founders.
 - Set preferences: role, industries, cities, stage, and what you're asking for (internship, full-time role or advice).
 - Get a ranked list of 52 founders at 22 startups. Each card has a score, matching skills and the top reasons.
 - Open a founder profile: background, company, source links, a 7-part match breakdown, and the email-finding result.
-- Generate an email in three tones, edit it, preview it, and test-send it.
+- Generate an email in three tones, edit it, preview it, and test-send it with the CV attached (opt-in; the file is kept only for this and can be removed).
 - Track outreach: saved, draft, test sent, replied, follow up, no response or closed, with an activity log.
 - Browse the dataset with its sources at `/data`.
 

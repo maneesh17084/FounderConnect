@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowLeft, Check, Copy, Eye, Mail, PencilLine, RefreshCw, Save, Send, ShieldCheck, Sparkles } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, Check, Copy, Eye, Mail, Paperclip, PencilLine, RefreshCw, Save, Send, ShieldCheck, Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../api'
@@ -13,7 +13,7 @@ const EVENT_LABEL = {
 
 export default function ComposeEmail() {
   const { founderId } = useParams()
-  const { candidateId, status, notify } = useApp()
+  const { candidateId, candidate, status, notify } = useApp()
   const [founder, setFounder] = useState(null)
   const [draft, setDraft] = useState(null) // outreach record
   const [subject, setSubject] = useState('')
@@ -24,6 +24,8 @@ export default function ComposeEmail() {
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
+  const [attachCv, setAttachCv] = useState(true)
+  const cv = candidate?.resume
 
   const apply = (o, extra = {}) => {
     setDraft(o)
@@ -88,9 +90,9 @@ export default function ComposeEmail() {
     if (dirty && !(await save(true))) return
     setBusy('send')
     try {
-      const o = await api.testSend(draft.id)
+      const o = await api.testSend(draft.id, attachCv)
       apply(o)
-      notify(`Test email submitted to ${o.delivered_to}. Check your test inbox.`)
+      notify(`Test email submitted to ${o.delivered_to}${o.attachment ? ` with ${o.attachment} attached` : ''}. Check your test inbox.`)
     } catch (e) {
       setError(e.message)
       // refresh to show logged failure event
@@ -186,6 +188,13 @@ export default function ComposeEmail() {
                   <div><span className="text-slate-500">Subject: </span><span className="font-medium">[TEST] {subject}</span></div>
                 </div>
                 <div className="whitespace-pre-wrap px-4 py-4 text-sm leading-relaxed">{body}</div>
+                {cv && attachCv && (
+                  <div className="border-t border-slate-100 px-4 py-3">
+                    <span className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs">
+                      <Paperclip className="size-3.5 text-slate-500" />{cv.filename}<span className="text-slate-400">{(cv.size / 1024).toFixed(0)} KB</span>
+                    </span>
+                  </div>
+                )}
               </div>
             )}
 
@@ -212,6 +221,14 @@ export default function ComposeEmail() {
               </Button>
               <Button variant="secondary" icon={copied ? Check : Copy} onClick={copy}>{copied ? 'Copied' : 'Copy'}</Button>
               <div className="flex-1" />
+              {cv ? (
+                <label className="flex max-w-64 items-center gap-2 text-sm text-slate-600" title={cv.filename}>
+                  <input type="checkbox" className="size-4 accent-brand-600" checked={attachCv} onChange={(e) => setAttachCv(e.target.checked)} />
+                  <Paperclip className="size-3.5 shrink-0" /><span className="truncate">Attach my CV ({cv.filename})</span>
+                </label>
+              ) : (
+                <Link to="/profile" className="self-center text-xs text-slate-500 hover:text-brand-700">No CV file to attach · add one</Link>
+              )}
               <Button icon={Send} loading={busy === 'send'} disabled={!draft || placeholders || !status?.test_recipient} onClick={send}>
                 {draft?.sent_at ? 'Send test again' : 'Send test email'}
               </Button>

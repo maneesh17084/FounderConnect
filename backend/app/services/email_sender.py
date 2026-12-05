@@ -27,7 +27,8 @@ def allowed_recipient() -> str:
 
 
 def send_test_email(subject: str, body: str, recipient: str | None = None, founder_label: str = "",
-                    candidate_id: int | None = None) -> dict:
+                    candidate_id: int | None = None, attachment: tuple[str, str, bytes] | None = None) -> dict:
+    """attachment: optional (filename, mime type, bytes), e.g. the candidate's CV."""
     allowed = allowed_recipient()
     if recipient and recipient.strip().lower() != allowed.lower():
         raise SendBlocked(f"Only the configured test inbox ({allowed}) can receive emails in assignment mode.")
@@ -46,11 +47,15 @@ def send_test_email(subject: str, body: str, recipient: str | None = None, found
     banner = (f"--- FounderConnect test send. In production this would go to {founder_label}. "
               f"It was delivered only to your test inbox. ---\n\n") if founder_label else ""
     msg.set_content(banner + body)
+    if attachment:
+        filename, mime, data = attachment
+        maintype, _, subtype = (mime or "application/octet-stream").partition("/")
+        msg.add_attachment(data, maintype=maintype, subtype=subtype or "octet-stream", filename=filename)
 
     if config.SMTP_MODE == "capture":
         from .dev_inbox import save
         save(msg.as_bytes())
-        return {"recipient": allowed, "message_id": msg["Message-ID"]}
+        return {"recipient": allowed, "message_id": msg["Message-ID"], "attachment": attachment[0] if attachment else None}
 
     try:
         if config.SMTP_USE_SSL:
@@ -70,4 +75,4 @@ def send_test_email(subject: str, body: str, recipient: str | None = None, found
         raise
     except (OSError, smtplib.SMTPException) as e:
         raise SendFailed(f"SMTP error ({config.SMTP_HOST}:{config.SMTP_PORT}): {e}") from e
-    return {"recipient": allowed, "message_id": msg["Message-ID"]}
+    return {"recipient": allowed, "message_id": msg["Message-ID"], "attachment": attachment[0] if attachment else None}

@@ -210,3 +210,63 @@ def test_demo_filters_export_and_team_warning(client):
 
     assert client.delete(f"/api/profile/{cid}").json() == {"ok": True}
     assert client.get(f"/api/profile/{cid}").status_code == 404
+
+
+def _inbox_newest(client):
+    for _ in range(30):
+        msgs = client.get("/api/dev/inbox").json()
+        if msgs:
+            return msgs
+        time.sleep(0.1)
+    return []
+
+
+def test_resume_attached_to_test_send(client):
+    pdf = (SAMPLES / "sample_resume_aarav.pdf").read_bytes()
+    cid = _profile(client)
+    assert client.get(f"/api/profile/{cid}").json()["resume"] is None
+
+    # Only PDF/DOCX can be kept; other sessions cannot attach or read it
+    assert client.put(f"/api/profile/{cid}/resume", files={"file": ("cv.txt", b"hello", "text/plain")}).status_code == 400
+    other = {"X-Session-Token": "forged"}
+    assert client.put(f"/api/profile/{cid}/resume", headers=other,
+                      files={"file": ("cv.pdf", pdf, "application/pdf")}).status_code == 404
+
+    r = client.put(f"/api/profile/{cid}/resume", files={"file": ("Aarav Sharma CV.pdf", pdf, "application/pdf")})
+    assert r.status_code == 200, r.text
+    assert r.json()["resume"]["filename"] == "Aarav Sharma CV.pdf" and r.json()["resume"]["size"] == len(pdf)
+    dl = client.get(f"/api/profile/{cid}/resume")
+    assert dl.content == pdf and dl.headers["content-type"] == "application/pdf"
+    assert client.get(f"/api/profile/{cid}/resume", headers=other).status_code == 404
+
+    fid = client.get(f"/api/matches/{cid}").json()["results"][0]["founder_id"]
+    oid = client.post("/api/emails/generate", json={"candidate_id": cid, "founder_id": fid}).json()["id"]
+    sent = client.post(f"/api/emails/{oid}/test-send", json={})
+    assert sent.status_code == 200 and sent.json()["attachment"] == "Aarav Sharma CV.pdf"
+    msg = _inbox_newest(client)[0]
+    assert msg["attachments"] == [{"filename": "Aarav Sharma CV.pdf", "type": "application/pdf", "size": len(pdf)}]
+    assert "with Aarav Sharma CV.pdf attached" in sent.json()["events"][-1]["detail"]
+
+    # Opt out per send, then remove the stored CV entirely
+    n = len(_inbox_newest(client))
+    assert client.post(f"/api/emails/{oid}/test-send", json={"attach_resume": False}).json()["attachment"] is None
+    for _ in range(30):
+        msgs = client.get("/api/dev/inbox").json()
+        if len(msgs) > n:
+            break
+        time.sleep(0.1)
+    assert msgs[0]["attachments"] == []
+    assert client.delete(f"/api/profile/{cid}/resume").json()["resume"] is None
+    assert client.post(f"/api/emails/{oid}/test-send", json={}).json()["attachment"] is None
+
+
+def test_docx_resume_and_demo_have_cv(client):
+    docx = (SAMPLES / "sample_resume_aarav.docx").read_bytes()
+    cid = _profile(client)
+    r = client.put(f"/api/profile/{cid}/resume", files={"file": ("cv.docx", docx, "application/octet-stream")})
+    assert r.status_code == 200 and r.json()["resume"]["filename"] == "cv.docx"
+    assert client.get(f"/api/profile/{cid}/resume").headers["content-type"].startswith(
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+    demo = client.post("/api/demo")
+    _login(client, demo)
+    assert demo.json()["resume"]["filename"] == "sample_resume_aarav.pdf"

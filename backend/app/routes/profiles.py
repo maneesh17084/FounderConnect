@@ -1,4 +1,9 @@
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import quote
+
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
 from .. import config
@@ -21,11 +26,14 @@ DEMO_PREFERENCES = {
 }
 
 
-@router.post("/profile/upload", dependencies=[limit("upload", 10, 60)])
-async def upload_resume(file: UploadFile = File(...)):
-    """Parse a CV and return an editable draft profile. Nothing is stored."""
+MIME = {".pdf": "application/pdf",
+        ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
+
+
+async def _read_cv(file: UploadFile, allowed=(".pdf", ".docx", ".txt")) -> tuple[str, bytes, str]:
+    """Validate an uploaded CV (extension, size, magic bytes, readable). Returns (name, bytes, text)."""
     name = (file.filename or "").lower()
-    if not name.endswith((".pdf", ".docx", ".txt")):
+    if not name.endswith(allowed):
         raise HTTPException(400, "Unsupported file type. Upload a PDF or DOCX.")
     data = await file.read(MAX_UPLOAD_BYTES + 1)
     if len(data) > MAX_UPLOAD_BYTES:
@@ -36,7 +44,54 @@ async def upload_resume(file: UploadFile = File(...)):
         text = extract_text(name, data)
     except ResumeError as e:
         raise HTTPException(422, str(e))
+    return name, data, text
+
+
+def _store_cv(c: Candidate, filename: str, data: bytes):
+    # Keep only a plain base name: no path, quotes or control characters (it goes into headers).
+    safe = "".join(ch for ch in Path(filename.replace(chr(92), "/")).name if ch.isprintable() and ch != chr(34))[:120]
+    safe = safe or "cv.pdf"
+    c.resume_filename, c.resume_data, c.resume_size = safe, data, len(data)
+    c.resume_mime = MIME[Path(safe.lower()).suffix]
+    c.resume_uploaded_at = datetime.now(timezone.utc)
+
+
+@router.post("/profile/upload", dependencies=[limit("upload", 10, 60)])
+async def upload_resume(file: UploadFile = File(...)):
+    """Parse a CV and return an editable draft profile. Nothing is stored by this call;
+    the file is kept only if the client then sends it to PUT /profile/{cid}/resume."""
+    _name, _data, text = await _read_cv(file)
     return parse_resume_text(text)
+
+
+@router.put("/profile/{cid}/resume", dependencies=[limit("upload", 10, 60)])
+async def attach_resume(cid: int, file: UploadFile = File(...), db: Session = Depends(get_db),
+                        token: str = Depends(session_token)):
+    """Keep the CV file with the profile so it can be attached to test emails (PDF or DOCX)."""
+    c = require_candidate(db, cid, token)
+    _name, data, _text = await _read_cv(file, allowed=(".pdf", ".docx"))
+    _store_cv(c, file.filename or "cv.pdf", data)
+    db.commit()
+    db.refresh(c)
+    return candidate_dict(c)
+
+
+@router.get("/profile/{cid}/resume")
+def download_resume(cid: int, db: Session = Depends(get_db), token: str = Depends(session_token)):
+    c = require_candidate(db, cid, token)
+    if not c.resume_filename:
+        raise HTTPException(404, "No CV stored")
+    return Response(c.resume_data, media_type=c.resume_mime,
+                    headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(c.resume_filename)}"})
+
+
+@router.delete("/profile/{cid}/resume")
+def remove_resume(cid: int, db: Session = Depends(get_db), token: str = Depends(session_token)):
+    c = require_candidate(db, cid, token)
+    c.resume_filename, c.resume_mime, c.resume_size, c.resume_data, c.resume_uploaded_at = "", "", 0, None, None
+    db.commit()
+    db.refresh(c)
+    return candidate_dict(c)
 
 
 def _apply(c: Candidate, body: CandidateIn):
@@ -46,10 +101,12 @@ def _apply(c: Candidate, body: CandidateIn):
         setattr(c, k, v)
 
 
-def _create(db: Session, body: CandidateIn, prefs: dict | None = None) -> dict:
+def _create(db: Session, body: CandidateIn, prefs: dict | None = None, cv: tuple[str, bytes] | None = None) -> dict:
     token, token_hash = new_token()
     c = Candidate(session_hash=token_hash)
     _apply(c, body)
+    if cv:
+        _store_cv(c, *cv)
     db.add(c)
     db.flush()
     if prefs:
@@ -70,11 +127,12 @@ def start_demo(db: Session = Depends(get_db)):
     """One-click demo: a fresh session for the fictional sample candidate, parsed
     from the bundled sample CV through the same parser as a real upload."""
     try:
-        parsed = parse_resume_text(extract_text(DEMO_RESUME.name, DEMO_RESUME.read_bytes()))
+        data = DEMO_RESUME.read_bytes()
+        parsed = parse_resume_text(extract_text(DEMO_RESUME.name, data))
     except (OSError, ResumeError) as e:
         raise HTTPException(500, f"Sample CV unavailable: {e}")
     parsed.pop("_meta", None)
-    return _create(db, CandidateIn(**parsed), prefs=DEMO_PREFERENCES)
+    return _create(db, CandidateIn(**parsed), prefs=DEMO_PREFERENCES, cv=(DEMO_RESUME.name, data))
 
 
 @router.get("/profile/{cid}")
