@@ -9,7 +9,6 @@ import { Button, Empty, ErrorBox, PageHeader, Spinner } from '../components/ui'
 import { useApp } from '../state'
 
 const LOCATIONS = ['Bengaluru', 'Mumbai', 'Gurugram', 'Noida', 'Hyderabad', 'Chennai']
-const STAGES = ['Early-stage', 'Growth', 'Late-stage']
 
 function useDebounced(value, ms = 250) {
   const [v, setV] = useState(value)

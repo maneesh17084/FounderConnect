@@ -49,7 +49,7 @@ export default function Dashboard() {
       <Analytics />
 
       <div className="mt-8 grid gap-6 lg:grid-cols-5">
-        <Card className="lg:col-span-3">
+        <Card className="min-w-0 lg:col-span-3">
           <div className="flex items-center justify-between border-b border-slate-900/[.06] px-5 py-4">
             <h2 className="font-semibold">Top recommended founders</h2>
             <Link to="/discover" className="text-sm font-medium text-brand-600 hover:text-brand-700">View all</Link>
@@ -71,7 +71,7 @@ export default function Dashboard() {
           </ul>
         </Card>
 
-        <Card className="lg:col-span-2">
+        <Card className="min-w-0 lg:col-span-2">
           <div className="flex items-center justify-between border-b border-slate-900/[.06] px-5 py-4">
             <h2 className="font-semibold">Recent activity</h2>
             <Link to="/outreach" className="text-sm font-medium text-brand-600 hover:text-brand-700">Tracker</Link>

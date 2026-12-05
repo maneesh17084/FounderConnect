@@ -96,8 +96,6 @@ export default function Select({
     if (open) list.current?.querySelector(`[data-index="${active}"]`)?.scrollIntoView({ block: 'nearest' })
   }, [active, open])
 
-  useEffect(() => { setActive(0) }, [query])
-
   const onKey = (e) => {
     if (!open) {
       if (['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(e.key)) { e.preventDefault(); openMenu() }
@@ -122,7 +120,6 @@ export default function Select({
   const sizes = size === 'sm'
     ? 'h-8 rounded-full px-3 text-xs gap-1.5'
     : 'h-10 rounded-xl px-3 text-sm gap-2'
-  let lastGroup
 
   return (
     <>
@@ -149,7 +146,7 @@ export default function Select({
           {canSearch && (
             <div className="relative mb-1.5">
               <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
-              <input ref={search} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Type to filter…"
+              <input ref={search} value={query} onChange={(e) => { setQuery(e.target.value); setActive(0) }} placeholder="Type to filter…"
                 aria-label={`Filter ${label || 'options'}`} aria-controls={listId}
                 aria-activedescendant={shown[active] ? `${listId}-${active}` : undefined}
                 className="h-8 w-full rounded-xl border border-slate-900/10 bg-white/80 pl-8 pr-2 text-sm outline-none focus:border-brand-400" />
@@ -158,8 +155,7 @@ export default function Select({
           <ul id={listId} role="listbox" aria-label={label} className="overflow-y-auto overscroll-contain" style={{ maxHeight: pos.maxH - (canSearch ? 44 : 0) }}>
             {shown.length === 0 && <li className="px-3 py-2 text-sm text-slate-400">No matches</li>}
             {shown.map((o, i) => {
-              const header = o.group && o.group !== lastGroup ? o.group : null
-              lastGroup = o.group
+              const header = o.group && o.group !== shown[i - 1]?.group ? o.group : null
               const isSel = o.value === value
               return (
                 <li key={`${o.group || ''}${o.value}`} role="presentation">
