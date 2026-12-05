@@ -14,9 +14,11 @@ const NAV = [
 
 export function Logo({ className }) {
   return (
-    <Link to="/" className={cx('flex items-center gap-2 font-semibold text-ink', className)}>
-      <img src="/favicon.svg" alt="" className="size-7" />
-      <span>FounderConnect</span>
+    <Link to="/" aria-label="FounderConnect home" className={cx('flex items-center gap-2.5 text-ink', className)}>
+      <img src="/favicon.svg" alt="" className="size-8 drop-shadow-[0_2px_6px_rgb(11_95_86/.35)]" />
+      <span className="font-display text-[1.2rem] font-bold leading-none tracking-[-0.035em]">
+        Founder<span className="bg-gradient-to-r from-brand-700 to-brand-500 bg-clip-text text-transparent">Connect</span>
+      </span>
     </Link>
   )
 }

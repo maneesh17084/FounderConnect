@@ -2,6 +2,7 @@
 
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   /* Deep teal brand with a saffron accent. */
   --color-brand-50: #effaf8;
   --color-brand-100: #d5f2ec;
@@ -24,6 +25,8 @@
 }
 
 html, body, #root { height: 100%; }
+/* Headlines and the wordmark use the display face; body text stays Plus Jakarta Sans. */
+h1 { font-family: var(--font-display); font-optical-sizing: auto; letter-spacing: -0.025em; }
 body { @apply bg-canvas text-ink antialiased; }
 ::selection { background: var(--color-brand-200); }
 
