@@ -133,12 +133,19 @@ export function Toast({ toast, onClose }) {
 
 export function TagInput({ value, onChange, placeholder = 'Add…', suggestions = [] }) {
   const [text, setText] = useState('')
+  const [showAll, setShowAll] = useState(false)
   const add = (t) => {
     const v = t.trim()
     if (v && !value.some((x) => x.toLowerCase() === v.toLowerCase())) onChange([...value, v])
     setText('')
   }
-  const remaining = suggestions.filter((s) => !value.includes(s)).slice(0, 8)
+  // Unused suggestions; while typing, only those that match. Collapsed to one row's worth until "more" is clicked.
+  const LIMIT = 10
+  const q = text.trim().toLowerCase()
+  const unused = suggestions.filter((s) => !value.some((v) => v.toLowerCase() === s.toLowerCase()))
+  const matching = q ? unused.filter((s) => s.toLowerCase().includes(q)) : unused
+  const remaining = q || showAll ? matching : matching.slice(0, LIMIT)
+  const hidden = matching.length - remaining.length
   return (
     <div>
       <div className="flex min-h-10 flex-wrap items-center gap-1.5 rounded-xl border border-slate-900/15 bg-white/60 p-1.5 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-100">
@@ -165,10 +172,20 @@ export function TagInput({ value, onChange, placeholder = 'Add…', suggestions 
       {remaining.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {remaining.map((s) => (
-            <button type="button" key={s} onClick={() => add(s)} className="rounded-md border border-dashed border-slate-900/15 px-2 py-0.5 text-xs text-slate-500 hover:border-brand-500 hover:text-brand-600">
+            <button type="button" key={s} onMouseDown={(e) => e.preventDefault()} onClick={() => add(s)} className="rounded-md border border-dashed border-slate-900/15 px-2 py-0.5 text-xs text-slate-500 hover:border-brand-500 hover:text-brand-600">
               + {s}
             </button>
           ))}
+          {hidden > 0 && (
+            <button type="button" onClick={() => setShowAll(true)} className="rounded-md px-2 py-0.5 text-xs font-medium text-brand-700 hover:underline">
+              Show {hidden} more
+            </button>
+          )}
+          {showAll && !q && matching.length > LIMIT && (
+            <button type="button" onClick={() => setShowAll(false)} className="rounded-md px-2 py-0.5 text-xs font-medium text-slate-500 hover:underline">
+              Show less
+            </button>
+          )}
         </div>
       )}
     </div>

@@ -2,9 +2,14 @@ import { Plus, Trash2 } from 'lucide-react'
 import { TagInput } from './ui'
 
 export const SKILL_SUGGESTIONS = ['Python', 'JavaScript', 'TypeScript', 'React', 'Node.js', 'SQL', 'FastAPI', 'Django', 'Java',
-  'Go', 'Machine Learning', 'Docker', 'AWS', 'Git', 'Android', 'C++', 'Data Science', 'NLP', 'Embedded Systems']
-export const INTEREST_SUGGESTIONS = ['AI / ML', 'FinTech', 'SaaS', 'Developer Tools', 'EdTech', 'HealthTech', 'ClimateTech',
-  'SpaceTech', 'E-commerce', 'Open source']
+  'Go', 'Machine Learning', 'Docker', 'AWS', 'Git', 'Android', 'C++', 'Data Science', 'NLP', 'Embedded Systems',
+  'Next.js', 'Spring Boot', 'Kotlin', 'Swift', 'Flutter', 'Rust', 'PostgreSQL', 'MongoDB', 'Redis', 'Kubernetes',
+  'GCP', 'Azure', 'Terraform', 'CI/CD', 'PyTorch', 'TensorFlow', 'LLMs', 'LangChain', 'Computer Vision',
+  'Data Engineering', 'Spark', 'Figma', 'System Design', 'GraphQL', 'Linux']
+export const INTEREST_SUGGESTIONS = ['AI / ML', 'Generative AI', 'FinTech', 'SaaS', 'Developer Tools', 'EdTech', 'HealthTech',
+  'ClimateTech', 'SpaceTech', 'E-commerce', 'Open source', 'Cybersecurity', 'Data & analytics', 'Robotics',
+  'IoT / Hardware', 'Mobility', 'Logistics', 'AgriTech', 'Gaming', 'Consumer apps', 'Creator economy', 'Web3',
+  'Deep tech', 'Semiconductors', 'B2B marketplaces', 'Social impact', 'Indic languages', 'Quick commerce']
 
 export const emptyProfile = () => ({
   name: '', email: '', phone: '', location: '', headline: '', summary: '',
@@ -13,7 +18,9 @@ export const emptyProfile = () => ({
   hometown: '', high_school: '', activities: [],
 })
 export const ACTIVITY_SUGGESTIONS = ['Chess', 'Cricket', 'Football', 'Running', 'Music', 'Hackathons', 'Open-source contributions',
-  'Debate', 'Volunteering', 'Photography', 'Writing', 'Quizzing']
+  'Debate', 'Volunteering', 'Photography', 'Writing', 'Quizzing', 'Badminton', 'Basketball', 'Swimming', 'Cycling',
+  'Trekking', 'Yoga', 'Gym', 'Reading', 'Blogging', 'Public speaking', 'Theatre', 'Dance', 'Painting', 'Gaming',
+  'Robotics club', 'Competitive programming', 'Teaching', 'NSS / NCC', 'Entrepreneurship cell', 'Travel', 'Cooking']
 
 function Field({ label, children, className }) {
   return (

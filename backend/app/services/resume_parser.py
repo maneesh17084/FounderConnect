@@ -116,6 +116,13 @@ INTEREST_KEYWORDS = {
     "SaaS": ["saas", "b2b software", "crm"],
     "E-commerce": ["e-commerce", "ecommerce", "marketplace", "quick commerce", "retail"],
     "Mobility": ["mobility", "ride-hailing", "transport", "logistics"],
+    "Generative AI": ["generative ai", "genai", "llm", "large language model", "rag ", "langchain", "gpt"],
+    "Cybersecurity": ["cybersecurity", "security research", "penetration testing", "ctf", "infosec"],
+    "Robotics": ["robotics", "robot", "ros ", "drone"],
+    "Data & analytics": ["data analytics", "business intelligence", "dashboards", "data engineering", "power bi", "tableau"],
+    "AgriTech": ["agritech", "agriculture", "farmers", "crop"],
+    "Gaming": ["game development", "gaming", "unity", "unreal engine"],
+    "Indic languages": ["indic", "hindi", "tamil", "telugu", "kannada", "bengali", "marathi", "vernacular"],
 }
 
 
@@ -293,35 +300,81 @@ def _parse_experience(lines: list[str]) -> list[dict]:
     return [r for r in roles if r["title"] and (r["company"] or r["duration"] or TITLE_WORDS.search(r["title"]))][:6]
 
 
+TECH_PREFIX_RE = re.compile(r"^(?:tech(?:nologies|nology)?(?:\s+stack)?|stack|tools(?:\s+used)?|built\s+with|"
+                            r"skills(?:\s+used)?|languages?)\s*[:\-–—]\s*", re.IGNORECASE)
+LINK_WORDS_RE = re.compile(r"\s*[\[(]?\b(?:link|github|demo|live(?:\s+demo)?|code|repo|website|url)\b[\])]?\s*$",
+                           re.IGNORECASE)
+
+
+def _tech_list(s: str) -> bool:
+    """'Python, React, FastAPI': short comma/pipe-separated items, most of them known skills."""
+    parts = [p.strip() for p in re.split(r"[,|/•]", s) if p.strip()]
+    if len(parts) < 2 or any(len(p.split()) > 3 for p in parts):
+        return False
+    return len(extract_skills(s)) >= max(1, len(parts) // 2)
+
+
 def _parse_projects(lines: list[str]) -> list[dict]:
     items, cur = [], None
 
-    def close():
-        if cur and cur["name"]:
-            desc = cur["description"].strip()
-            if cur["tech"]:
-                desc = (desc.rstrip(".") + ". " if desc else "") + f"Built with {cur['tech']}."
-            items.append({"name": cur["name"], "description": desc[:300]})
+    def new(name="", tech="", desc=None):
+        nonlocal cur
+        cur = {"name": name, "tech": tech, "desc": desc or []}
+        items.append(cur)
 
     for raw in lines:
-        line = _strip_bullet(raw)
+        line = _strip_bullet(raw).strip()
         if not line:
             continue
-        is_bullet = _is_bullet(raw)
-        head = re.split(r"\s*[|:–—]\s*|\s+-\s+", line, maxsplit=1)
-        looks_title = not is_bullet and (len(line.split()) <= 12 or (len(head) == 2 and len(head[0].split()) <= 6))
-        if looks_title:
-            close()
-            rest = head[1].strip() if len(head) == 2 else ""
-            tech_like = rest and all(len(t.split()) <= 3 for t in rest.split(","))
-            cur = {"name": head[0].strip()[:80], "tech": rest if tech_like else "",
-                   "description": "" if tech_like else rest}
-        elif cur is not None:
-            cur["description"] = (cur["description"] + " " + line).strip()
-        else:
-            cur = {"name": line[:80], "tech": "", "description": ""}
-    close()
-    return items[:6]
+        no_url = URL_RE.sub("", line).strip(" |,–—-()")
+        if not no_url:
+            continue  # a bare link line
+        if TECH_PREFIX_RE.match(no_url) or (cur and not cur["tech"] and not cur["desc"] and _tech_list(no_url)):
+            if cur is None:
+                new()
+            cur["tech"] = TECH_PREFIX_RE.sub("", no_url)
+            continue
+        if DATE_RANGE_RE.fullmatch(no_url) or YEAR_RE.fullmatch(no_url):
+            continue  # date on its own line
+        if _is_bullet(raw):
+            if cur is None:
+                new()
+            cur["desc"].append(line)
+            continue
+        if cur and cur["desc"] and (line[:1].islower() or (
+                not cur["desc"][-1].rstrip().endswith((".", "!", "?")) and not _looks_like_header(line))):
+            cur["desc"][-1] += " " + line  # wrapped bullet
+            continue
+        if _is_description(line):
+            if cur is None:
+                new()
+            cur["desc"].append(line)
+            continue
+        # header line: "Name | Python, React | Jan 2025" or "Name – short description"
+        head = DATE_RANGE_RE.sub("", no_url).strip(" |,–—-()")
+        parts = re.split(r"\s*[|:–—]\s*|\s+-\s+", head, maxsplit=1)
+        name = LINK_WORDS_RE.sub("", parts[0]).strip(" |,–—-()")
+        rest = parts[1].strip(" |,–—-()") if len(parts) == 2 else ""
+        rest = DATE_RANGE_RE.sub("", URL_RE.sub("", rest)).strip(" |,–—-()")
+        if not name:
+            continue
+        tech = TECH_PREFIX_RE.sub("", rest) if rest and (TECH_PREFIX_RE.match(rest) or _tech_list(rest)) else ""
+        new(name[:80], tech, [rest] if rest and not tech else [])
+
+    out = []
+    for p in items:
+        if not p["name"]:
+            if out and p["desc"]:
+                out[-1]["description"] += " " + " ".join(p["desc"])
+            continue
+        desc = " ".join(p["desc"]).strip()
+        if p["tech"]:
+            desc = (desc.rstrip(".") + ". " if desc else "") + f"Built with {p['tech'].strip(' .')}."
+        out.append({"name": p["name"], "description": desc})
+    for p in out:
+        if len(p["description"]) > 400:
+            p["description"] = p["description"][:400].rsplit(" ", 1)[0] + "…"
+    return out[:6]
 
 
 def _parse_interests(sec_lines: list[str], full_text: str) -> list[str]:

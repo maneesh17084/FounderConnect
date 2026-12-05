@@ -169,3 +169,32 @@ def test_experience_from_pdf_with_right_aligned_dates_and_symbol_bullets():
         ("Full Stack Engineer", "Northwind Analytics", "Jun 2025 - Present"),
         ("Software Engineer", "Contoso Systems", "May 2021 - Jun 2023")]
     assert roles[0]["summary"].startswith("Integrated LLM") and "review gates" in roles[0]["summary"]
+
+
+def _proj(body: str):
+    return parse_resume_text("Jane Doe\njane@example.com\nPROJECTS\n" + body + "\nSKILLS\nPython", use_llm=False)["projects"]
+
+
+def test_projects_common_layouts():
+    ps = _proj(
+        "AI-Assisted Document Analyzer | Python, LangChain, FastAPI | Jan 2025 – Mar 2025\n"
+        "≡ Built a retrieval pipeline over 10k PDFs with citations for every\n"
+        "answer.\n"
+        "≡ Added human review for low-confidence\n"
+        "extractions\n"
+        "Expense Tracker (GitHub)\n"
+        "Jun 2024\n"
+        "Tech stack: React, Node.js, PostgreSQL\n"
+        "github.com/janedoe/expense-tracker\n"
+        "• Tracks shared expenses and settles balances with UPI deep links.\n"
+        "Weather Bot – Telegram bot that sends daily forecasts\n"
+        "Portfolio Site\n"
+        "React, Tailwind CSS\n"
+        "Personal site with a blog and case studies, deployed on Vercel.")
+    assert [p["name"] for p in ps] == ["AI-Assisted Document Analyzer", "Expense Tracker", "Weather Bot", "Portfolio Site"]
+    assert "citations for every answer" in ps[0]["description"]
+    assert "low-confidence extractions" in ps[0]["description"]
+    assert ps[0]["description"].endswith("Built with Python, LangChain, FastAPI.")
+    assert "UPI deep links" in ps[1]["description"] and "React, Node.js, PostgreSQL" in ps[1]["description"]
+    assert ps[2]["description"] == "Telegram bot that sends daily forecasts"
+    assert ps[3]["description"].startswith("Personal site") and "Tailwind" in ps[3]["description"]
