@@ -87,13 +87,21 @@ def _article(word: str) -> str:
     return "an" if word[:1].lower() in "aeiou" or word.upper().startswith(("M.", "MBA", "MCA", "MSC", "ME ")) else "a"
 
 
+def _a(word: str) -> str:
+    """'a' or 'an' by sound: an AI Engineer, an ML Engineer, an SRE, a UX Designer, a Backend Engineer."""
+    first = re.split(r"[\s/(-]", word.strip(), maxsplit=1)[0]
+    if first.isupper() and 1 < len(first) <= 5:  # acronym, read letter by letter
+        return "an" if first[0] in "AEFHILMNORSX" else "a"
+    return "an" if first[:1].lower() in "aeio" else "a"
+
+
 def _ask_phrase(goal: str, role: str, company: str) -> str:
     role_txt = (role or "engineering").strip()
     if goal == "full-time":
-        return f"I'd love to explore whether there's a fit for me in a {role_txt} role at {company}."
+        return f"I'd love to explore whether there's a fit for me in {_a(role_txt)} {role_txt} role at {company}."
     if goal == "advice":
         return f"I'd really value 15 minutes of your advice on breaking into {role_txt} work at a company like {company}."
-    return f"I'd love to explore whether I could contribute to {company} as a {role_txt} intern."
+    return f"I'd love to explore whether I could contribute to {company} as {_a(role_txt)} {role_txt} intern."
 
 
 def _company_hook(facts: dict) -> str:

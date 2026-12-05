@@ -99,6 +99,11 @@ with sync_playwright() as p:
             loc.press("Enter")
         pause(0.3)
 
+    def pick(name, option):
+        """Open one of the app's dropdowns (role=combobox) and choose an option, visibly."""
+        click(pg.get_by_role("combobox", name=name), 0.7)
+        click(pg.get_by_role("option", name=re.compile("^" + re.escape(option))), 0.5)
+
     def smooth_scroll(dy, ms=900):
         pg.evaluate("([dy, ms]) => window.scrollBy({top: dy, behavior: 'smooth'})", [dy, ms])
         pause(ms / 1000 + 0.2)
@@ -150,12 +155,10 @@ with sync_playwright() as p:
     move_to(pg.locator("article").first.get_by_text("Personal connection"))
     caption("Career fit and personal connection, scored separately")
     pause(2.0)
-    sort = pg.get_by_label("Sort")
-    move_to(sort)
-    sort.select_option("connection")
+    pick("Sort", "personal connection")
     caption("Sort by what you have in common", "Shared college and employers rise to the top")
     pause(2.6)
-    sort.select_option("match")
+    pick("Sort", "best overall match")
     pause(0.8)
 
     # --- Founder profile
@@ -220,9 +223,7 @@ with sync_playwright() as p:
     click(pg.get_by_role("button", name="Write follow-up"), 1.0)
     pause(1.4)
     pg.once("dialog", lambda d: d.accept())
-    status = pg.get_by_label("Outreach status")
-    move_to(status)
-    status.select_option("meeting")
+    pick("Outreach status", "Meeting booked")
     pause(0.8)
     click(pg.get_by_role("button", name="Write thank-you note"), 1.0)
     caption("Meeting booked", "A thank-you note, ready to edit")

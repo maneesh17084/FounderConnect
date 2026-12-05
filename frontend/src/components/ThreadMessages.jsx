@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { Badge, Button, Card, STATUS, cx } from './ui'
 import { useApp } from '../state'
+import Select from './Select'
 
 const KINDS = {
   follow_up: {
@@ -103,13 +104,11 @@ export default function ThreadMessages({ draft, tone, onChange }) {
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 font-semibold"><Mail className="size-4 text-brand-600" />Next emails in this thread</h2>
         {draft.sent_at && (
-          <label className="flex items-center gap-2 text-xs text-slate-500">
+          <div className="flex items-center gap-2 text-xs text-slate-500">
             What happened?
-            <select value={draft.status} onChange={(e) => setStatus(e.target.value)} aria-label="Outreach status"
-              className="rounded-md border border-slate-900/10 bg-white/60 px-2 py-1 text-xs text-slate-700">
-              {AFTER_SEND.map((k) => <option key={k} value={k}>{STATUS[k].label}</option>)}
-            </select>
-          </label>
+            <span className="w-44"><Select label="Outreach status" size="sm" align="right" value={draft.status} onChange={setStatus}
+              options={AFTER_SEND.map((k) => ({ value: k, label: STATUS[k].label, dot: STATUS[k].color }))} /></span>
+          </div>
         )}
       </div>
       <p className="mb-4 text-xs text-slate-500">Same rules as the first email: written only from verified facts, test-sent only to your own inbox.</p>

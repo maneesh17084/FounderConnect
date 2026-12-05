@@ -1,10 +1,34 @@
-import { Check } from 'lucide-react'
+import { BookOpen, Briefcase, Check, GraduationCap } from 'lucide-react'
+import Select from './Select'
 import { cx } from './ui'
 
 export const INDUSTRIES = ['AI / ML', 'Developer Tools', 'SaaS', 'FinTech', 'E-commerce', 'EdTech', 'HealthTech',
   'ClimateTech', 'SpaceTech', 'Mobility', 'Consumer Services']
-export const ROLES = ['Full-Stack Developer', 'Backend Engineer', 'Frontend Engineer', 'ML Engineer', 'Data Scientist',
-  'Mobile Engineer', 'Embedded Engineer', 'Product Manager', 'Product Designer', 'DevOps Engineer']
+// Grouped for the role picker. Every role maps to a role family in backend matching (ROLE_FAMILIES).
+export const ROLE_OPTIONS = [
+  ['Engineering', 'Full-Stack Developer', 'Web apps end to end'],
+  ['Engineering', 'Backend Engineer', 'APIs, databases, services'],
+  ['Engineering', 'Frontend Engineer', 'Interfaces in React and friends'],
+  ['Engineering', 'Mobile Engineer', 'Android and iOS apps'],
+  ['Engineering', 'DevOps Engineer', 'CI/CD, cloud, infrastructure'],
+  ['Engineering', 'SRE / Platform Engineer', 'Reliability and internal platforms'],
+  ['Engineering', 'QA / SDET', 'Test automation and quality'],
+  ['Engineering', 'Embedded Engineer', 'Firmware and hardware'],
+  ['AI & data', 'ML Engineer', 'Train and ship models'],
+  ['AI & data', 'AI Engineer', 'LLM apps, RAG and agents'],
+  ['AI & data', 'Data Scientist', 'Modelling and experiments'],
+  ['AI & data', 'Data Engineer', 'Pipelines and warehouses'],
+  ['AI & data', 'Data Analyst', 'Dashboards and insights'],
+  ['Product & design', 'Product Manager', 'What to build and why'],
+  ['Product & design', 'Product Designer', 'UX and UI design'],
+  ['Product & design', 'Developer Advocate', 'Docs, demos and community'],
+].map(([group, value, hint]) => ({ group, value, label: value, hint }))
+export const ROLES = ROLE_OPTIONS.map((o) => o.value)
+const GOALS = [
+  { value: 'internship', label: 'An internship', hint: 'Ask to contribute as an intern', icon: GraduationCap },
+  { value: 'full-time', label: 'A full-time role', hint: 'Ask whether there is a fit on the team', icon: Briefcase },
+  { value: 'advice', label: 'Advice / a conversation', hint: 'Ask for 15 minutes of their advice', icon: BookOpen },
+]
 export const CITIES = ['Anywhere in India', 'Bengaluru', 'Mumbai', 'Delhi NCR', 'Gurugram', 'Noida', 'Hyderabad', 'Chennai', 'Pune']
 const STAGES = ['Early-stage', 'Growth', 'Late-stage']
 
@@ -35,20 +59,16 @@ export default function PreferencesForm({ value, onChange }) {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2">
-        <label>
+        <div>
           <span className="label">Preferred role</span>
-          <select className="input" value={value.preferred_role} onChange={(e) => set('preferred_role', e.target.value)}>
-            {ROLES.map((r) => <option key={r}>{r}</option>)}
-          </select>
-        </label>
-        <label>
+          <Select label="Preferred role" value={value.preferred_role} onChange={(v) => set('preferred_role', v)} menuWidth={300}
+            options={ROLES.includes(value.preferred_role) || !value.preferred_role ? ROLE_OPTIONS
+              : [...ROLE_OPTIONS, { value: value.preferred_role, label: value.preferred_role, group: 'Your role' }]} />
+        </div>
+        <div>
           <span className="label">What are you asking for?</span>
-          <select className="input" value={value.goal} onChange={(e) => set('goal', e.target.value)}>
-            <option value="internship">An internship</option>
-            <option value="full-time">A full-time role</option>
-            <option value="advice">Advice / a conversation</option>
-          </select>
-        </label>
+          <Select label="What are you asking for?" value={value.goal} onChange={(v) => set('goal', v)} options={GOALS} menuWidth={290} align="right" />
+        </div>
       </div>
       <div>
         <span className="label">Preferred industries</span>

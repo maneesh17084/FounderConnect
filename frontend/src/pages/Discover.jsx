@@ -1,4 +1,5 @@
 import { Search, SlidersHorizontal, Sparkles, UserX } from 'lucide-react'
+import Select from '../components/Select'
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../api'
 import BatchDraft from '../components/BatchDraft'
@@ -81,36 +82,27 @@ export default function Discover() {
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
             <input className="input pl-9" placeholder="Search founder, company or topic" value={q} onChange={(e) => setQ(e.target.value)} />
           </label>
-          <label className="md:col-span-2">
-            <span className="sr-only">Industry</span>
-            <select className="input" value={industry} onChange={(e) => setIndustry(e.target.value)}>
-              <option value="">All industries</option>
-              {INDUSTRIES.map((i) => <option key={i}>{i}</option>)}
-            </select>
-          </label>
-          <label className="md:col-span-2">
-            <span className="sr-only">Location</span>
-            <select className="input" value={location} onChange={(e) => setLocation(e.target.value)}>
-              <option value="">All locations</option>
-              {LOCATIONS.map((l) => <option key={l}>{l}</option>)}
-            </select>
-          </label>
-          <label className="md:col-span-2">
-            <span className="sr-only">Stage</span>
-            <select className="input" value={stage} onChange={(e) => setStage(e.target.value)}>
-              <option value="">All stages</option>
-              {STAGES.map((st) => <option key={st}>{st}</option>)}
-            </select>
-          </label>
-          <label className="md:col-span-3">
-            <span className="sr-only">Minimum match score</span>
-            <select className="input" value={minScore} onChange={(e) => setMinScore(Number(e.target.value))}>
-              <option value={0}>All match scores</option>
-              <option value={75}>High match (75%+)</option>
-              <option value={55}>Good match (55%+)</option>
-              <option value={35}>Partial match (35%+)</option>
-            </select>
-          </label>
+          <div className="md:col-span-2">
+            <Select label="Industry" value={industry} onChange={setIndustry} menuWidth={220}
+              options={[{ value: '', label: 'All industries' }, ...INDUSTRIES]} />
+          </div>
+          <div className="md:col-span-2">
+            <Select label="Location" value={location} onChange={setLocation}
+              options={[{ value: '', label: 'All locations' }, ...LOCATIONS]} />
+          </div>
+          <div className="md:col-span-2">
+            <Select label="Stage" value={stage} onChange={setStage} menuWidth={220} options={[{ value: '', label: 'All stages' },
+              { value: 'Early-stage', label: 'Early-stage', hint: 'Seed to Series A' },
+              { value: 'Growth', label: 'Growth', hint: 'Series B and C' },
+              { value: 'Late-stage', label: 'Late-stage', hint: 'Series D+, unicorns, listed' }]} />
+          </div>
+          <div className="md:col-span-3">
+            <Select label="Minimum match score" value={minScore} onChange={setMinScore} options={[
+              { value: 0, label: 'All match scores' },
+              { value: 75, label: 'High match', hint: '75% and above', dot: 'brand' },
+              { value: 55, label: 'Good match', hint: '55% and above', dot: 'bg-brand-300' },
+              { value: 35, label: 'Partial match', hint: '35% and above', dot: 'amber' }]} />
+          </div>
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
           <div className="flex flex-wrap items-center gap-4">
@@ -127,12 +119,10 @@ export default function Discover() {
             <span className="flex items-center gap-2 text-slate-500">
               <SlidersHorizontal className="size-4" />
               {data.count} of {data.total} founders · sorted by
-              <label className="sr-only" htmlFor="sort">Sort</label>
-              <select id="sort" value={sort} onChange={(e) => setSort(e.target.value)} className="rounded-md border border-slate-900/10 bg-white/60 px-2 py-1 text-sm text-slate-700">
-                <option value="match">best overall match</option>
-                <option value="connection">personal connection</option>
-                <option value="fit">career fit</option>
-              </select>
+              <span className="w-48"><Select id="sort" label="Sort" size="sm" align="right" menuWidth={260} value={sort} onChange={setSort} options={[
+                { value: 'match', label: 'best overall match', hint: 'Career fit and personal connection' },
+                { value: 'connection', label: 'personal connection', hint: 'Shared college, employer, city, interests' },
+                { value: 'fit', label: 'career fit', hint: 'Skills, role and industry' }]} /></span>
               {filtered && <button className="font-medium text-brand-600" onClick={reset}>Clear filters</button>}
             </span>
           )}

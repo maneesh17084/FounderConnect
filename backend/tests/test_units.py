@@ -198,3 +198,11 @@ def test_projects_common_layouts():
     assert "UPI deep links" in ps[1]["description"] and "React, Node.js, PostgreSQL" in ps[1]["description"]
     assert ps[2]["description"] == "Telegram bot that sends daily forecasts"
     assert ps[3]["description"].startswith("Personal site") and "Tailwind" in ps[3]["description"]
+
+
+def test_role_article_in_email_ask():
+    from app.services.email_writer import _ask_phrase
+    assert "as an ML Engineer intern" in _ask_phrase("internship", "ML Engineer", "Acme")
+    assert "as an AI Engineer intern" in _ask_phrase("internship", "AI Engineer", "Acme")
+    assert "in a Backend Engineer role" in _ask_phrase("full-time", "Backend Engineer", "Acme")
+    assert "as a UX Designer intern" in _ask_phrase("internship", "UX Designer", "Acme")

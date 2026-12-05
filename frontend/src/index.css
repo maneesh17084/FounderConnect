@@ -70,3 +70,8 @@ body::before {
   .label { @apply mb-1 block text-xs font-medium text-slate-600; }
   .card { @apply glass rounded-3xl; }
 }
+
+/* Dropdown pop-in */
+@keyframes fc-pop { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+.fc-pop { animation: fc-pop .14s ease-out; transform-origin: top; }
+@media (prefers-reduced-motion: reduce) { .fc-pop { animation: none; } }

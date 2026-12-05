@@ -5,6 +5,7 @@ import { api } from '../api'
 import BatchDraft from '../components/BatchDraft'
 import { Avatar, Badge, Button, Card, Empty, ErrorBox, PageHeader, STATUS, Spinner, cx } from '../components/ui'
 import { useApp } from '../state'
+import Select from '../components/Select'
 
 const AFTER_SEND = ['test_sent', 'follow_up', 'replied', 'meeting', 'no_response', 'closed']
 const BEFORE_SEND = ['saved', 'draft', 'closed']
@@ -58,13 +59,9 @@ function Pipeline() {
     `${r.founder.name} ${r.founder.startup.name} ${r.subject} ${r.notes}`.toLowerCase().includes(needle)))
   const statusSelect = (o, cls = '') => (
     <>
-      <label className="sr-only" htmlFor={`st-${view}-${o.id}`}>Status</label>
-      <select id={`st-${view}-${o.id}`} value={o.status} onChange={(e) => change(o, e.target.value)}
-        className={cx('rounded-md border border-slate-900/10 bg-white/60 px-2 py-1 text-xs', cls)}>
-        {(o.sent_at ? AFTER_SEND : BEFORE_SEND).map((s) => (
-          <option key={s} value={s}>{STATUS[s].label}</option>
-        ))}
-      </select>
+      <Select id={`st-${view}-${o.id}`} label={`Status for ${o.founder.name}`} size="sm" className={cls} value={o.status}
+        onChange={(v) => change(o, v)} menuWidth={190}
+        options={(o.sent_at ? AFTER_SEND : BEFORE_SEND).map((s) => ({ value: s, label: STATUS[s].label, dot: STATUS[s].color }))} />
     </>
   )
   const undrafted = rows.filter((r) => r.saved && !r.body)
@@ -158,7 +155,7 @@ function Pipeline() {
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2">
-                    {statusSelect(o)}
+                    {statusSelect(o, 'w-40')}
                     {o.follow_up_due && <Badge color="violet"><Clock className="size-3" />Follow-up due</Badge>}
                   </div>
                 </td>
