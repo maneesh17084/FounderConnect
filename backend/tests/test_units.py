@@ -101,3 +101,71 @@ def test_mx_snapshot_is_used(tmp_path):
     r = email_finder.find_email("Asha Rao", "example-startup.in", dns_checks=True)
     assert r["status"] == "domain_valid" and r["checked_at"].isoformat().startswith("2026-12-01")
     email_finder.forget_domain("example-startup.in")
+
+
+# ---- experience layouts seen in real CVs (fictional companies) ----
+def _exp(body: str):
+    return parse_resume_text("Jane Doe\njane@example.com\nEXPERIENCE\n" + body + "\nSKILLS\nPython", use_llm=False)["experience"]
+
+
+def test_experience_title_then_date_then_company_with_odd_bullets():
+    roles = _exp(
+        "Full Stack Engineer\nJun 2025 – Present\nNorthwind Analytics, Dallas, TX\n"
+        "≡ Integrated LLM API capabilities into developer tooling with prompt templates and human\n"
+        "review gates for AI-generated output.\n"
+        "≡ Built React dashboards used by 40 analysts\n"
+        "Software Engineer\nMay 2021 – Jun 2023\nContoso Systems — Hyderabad, India\n"
+        "• Designed REST APIs in Java and Spring Boot\n• Migrated batch jobs to AWS Lambda, cutting cost by 30%.")
+    assert [(r["title"], r["company"], r["duration"]) for r in roles] == [
+        ("Full Stack Engineer", "Northwind Analytics", "Jun 2025 - Present"),
+        ("Software Engineer", "Contoso Systems", "May 2021 - Jun 2023")]
+    assert "review gates for AI-generated output" in roles[0]["summary"]
+    assert "dashboards" in roles[0]["summary"] and "Lambda" in roles[1]["summary"]
+
+
+def test_experience_company_first_and_one_liners():
+    roles = _exp(
+        "Contoso Systems                Hyderabad\nSoftware Engineer    May 2021 - Jun 2023\n"
+        "- Designed REST APIs\n"
+        "SDE Intern at Fabrikam Pay (Jan 2020 – Jun 2020)\n"
+        "Data Analyst | Tailspin Retail | 2018 – 2019\n"
+        "Research Intern, Woodgrove Lab, 2017")
+    assert [(r["title"], r["company"]) for r in roles] == [
+        ("Software Engineer", "Contoso Systems"), ("SDE Intern", "Fabrikam Pay"),
+        ("Data Analyst", "Tailspin Retail"), ("Research Intern", "Woodgrove Lab")]
+    assert roles[1]["duration"] == "Jan 2020 - Jun 2020"
+
+
+def test_experience_lone_bullet_glyphs_and_paragraphs():
+    roles = _exp("Backend Developer\nAdatum Corp\n2022 – 2024\n•\nOwned the payments service end to end\n"
+                 "\nWrote the on-call runbook.\n"
+                 "ML Engineer – Litware AI   Mar 2024 – Present\n"
+                 "Trained ranking models and shipped them behind feature flags for gradual rollout.")
+    assert [(r["title"], r["company"], r["duration"]) for r in roles] == [
+        ("Backend Developer", "Adatum Corp", "2022 - 2024"), ("ML Engineer", "Litware AI", "Mar 2024 - Present")]
+    assert "runbook" in roles[0]["summary"] and "feature flags" in roles[1]["summary"]
+
+
+def test_experience_from_pdf_with_right_aligned_dates_and_symbol_bullets():
+    """Real PDF extraction: dates in a right column, Symbol-font bullets, a wrapped bullet, '·' separators."""
+    import pymupdf
+
+    doc = pymupdf.open()
+    pg = doc.new_page()
+    rows = [(50, 60, "Jane Doe", "hebo"), (50, 80, "jane@example.com · Dallas, TX", "helv"),
+            (50, 110, "PROFESSIONAL EXPERIENCE", "hebo"),
+            (50, 128, "Full Stack Engineer", "hebo"), (450, 128, "Jun 2025 – Present", "helv"),
+            (50, 142, "Northwind Analytics, Dallas, TX", "heit"),
+            (58, 156, chr(183), "symb"), (70, 156, "Integrated LLM API capabilities into developer tooling with prompt templates and human", "helv"),
+            (70, 169, "review gates for AI-generated output.", "helv"),
+            (58, 182, chr(183), "symb"), (70, 182, "Built React dashboards used by 40 analysts", "helv"),
+            (50, 204, "Software Engineer", "hebo"), (450, 204, "May 2021 – Jun 2023", "helv"),
+            (50, 218, "Contoso Systems", "heit"), (58, 232, chr(183), "symb"), (70, 232, "Designed REST APIs in Java", "helv"),
+            (50, 260, "SKILLS", "hebo"), (50, 276, "Python, React, Java", "helv")]
+    for x, y, s, font in rows:
+        pg.insert_text((x, y), s, fontsize=10, fontname=font)
+    roles = parse_resume_text(extract_text("cv.pdf", doc.tobytes()), use_llm=False)["experience"]
+    assert [(r["title"], r["company"], r["duration"]) for r in roles] == [
+        ("Full Stack Engineer", "Northwind Analytics", "Jun 2025 - Present"),
+        ("Software Engineer", "Contoso Systems", "May 2021 - Jun 2023")]
+    assert roles[0]["summary"].startswith("Integrated LLM") and "review gates" in roles[0]["summary"]

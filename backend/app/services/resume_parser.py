@@ -52,7 +52,15 @@ def extract_text(filename: str, data: bytes) -> str:
         text = data.decode("utf-8", errors="ignore")
     else:
         raise ResumeError("Unsupported file type. Upload a PDF or DOCX.")
-    text = text.replace("•", "\n• ").replace("· ", "\n• ").replace("\xa0", " ")
+    text = text.replace("\xa0", " ").replace("•", "\n• ")
+    # "·" starting a line is a bullet; in the middle of a line it is a separator ("Bengaluru · Remote").
+    end = rf"(?:{_MON}\s*)?(?:19|20)\d{{2}}|present|current|now|ongoing"
+    text = re.sub(rf"((?:19|20)\d{{2}})[ \t]*·[ \t]*({end})\b", r"\1 - \2", text, flags=re.IGNORECASE)
+    text = re.sub(r"(?m)^\s*·\s*", "• ", text)
+    text = re.sub(r"\s+·\s+", " | ", text)
+    # Rejoin a date range the PDF split over two lines ("Jun 2025\n– Present").
+    text = re.sub(rf"((?:{_MON}\s*)?(?:19|20)\d{{2}})[ \t]*\n[ \t]*(?:[-–—|•�]|to)?[ \t]*({end})[ \t]*(?=\n|$)",
+                  r"\1 - \2", text, flags=re.IGNORECASE)
     if len(text.strip()) < 40:
         raise ResumeError("Very little text found. The file may be a scanned image; please enter details manually.")
     return text
@@ -142,8 +150,29 @@ def _guess_name(lines: list[str]) -> str:
     return ""
 
 
+# A bullet is any leading symbol that is not a letter, digit, bracket, quote or currency/plus sign.
+# PDFs encode bullets as many glyphs (•, ●, ▪, ≡, ➢, , U+FFFD …), so this is deliberately generic.
+BULLET_RE = re.compile(r"^\s*(?:[^\w\s(\[\"'“‘$₹+#@.]|[-*o](?=\s))+\s*")
+
+
+def _is_bullet(s: str) -> bool:
+    return bool(BULLET_RE.match(s)) and bool(BULLET_RE.sub("", s).strip())
+
+
 def _strip_bullet(s: str) -> str:
-    return re.sub(r"^[\s•●▪◦·\-*–>]+", "", s).strip()
+    return BULLET_RE.sub("", s).strip()
+
+
+def _merge_lone_bullets(lines: list[str]) -> list[str]:
+    """PDF extraction often puts the bullet glyph on its own line; glue it to the text that follows."""
+    out, pending = [], ""
+    for ln in lines:
+        if BULLET_RE.fullmatch(ln):
+            pending = "• "
+            continue
+        out.append(pending + ln if pending else ln)
+        pending = ""
+    return out
 
 
 def _parse_education(lines: list[str]) -> list[dict]:
@@ -174,31 +203,94 @@ def _parse_education(lines: list[str]) -> list[dict]:
     return [e for e in items if e["degree"] or e["institution"]][:4]
 
 
-def _parse_experience(lines: list[str]) -> list[dict]:
-    items = []
-    for i, raw in enumerate(lines):
-        line = _strip_bullet(raw)
-        if not line or len(line) > 140 or not TITLE_WORDS.search(line):
+LOCATION_WORDS = {"remote", "hybrid", "on-site", "onsite", "india", "usa", "us", "united states", "uk",
+                  "united kingdom", "canada", "singapore", "germany", "uae", "dubai", "london", "new york"}
+FRAG_SPLIT_RE = re.compile(r"\s+at\s+|\s+@\s+|\s*\|\s*|\s+[–—-]\s+|\s*,\s*|\s{2,}|\t")
+
+
+def _is_location(frag: str) -> bool:
+    f = frag.strip(" .()").lower()
+    return (f in LOCATION_WORDS or any(f == c.lower() for c in CITIES)
+            or bool(re.fullmatch(r"[A-Z]{2}", frag.strip())))
+
+
+def _is_description(line: str) -> bool:
+    """A sentence about the work, as opposed to a title/company/date header line."""
+    words = line.split()
+    return (line.rstrip().endswith((".", ";")) and len(words) > 4) or len(words) > 14 or line[:1].islower()
+
+
+def _looks_like_header(line: str) -> bool:
+    """Short Title-Case line, or one naming a role/date: the start of the next job, not a wrapped bullet."""
+    words = line.split()
+    if not words or len(words) > 10 or line.rstrip().endswith((".", ";", ",")):
+        return False
+    if TITLE_WORDS.search(line) or DATE_RANGE_RE.search(line) or "|" in line:
+        return True
+    caps = sum(1 for w in words if w[:1].isupper() or not w[:1].isalpha())
+    return caps / len(words) >= 0.6
+
+
+def _experience_blocks(lines: list[str]) -> list[dict]:
+    """Group lines into roles: a run of header lines (title, company, dates, location) then its bullets."""
+    blocks, cur, last_was_desc = [], None, False
+    for raw in lines:
+        if _is_bullet(raw):
+            text = _strip_bullet(raw)
+            if cur is None:
+                cur = {"head": [], "desc": []}
+                blocks.append(cur)
+            cur["desc"].append(text)
+            last_was_desc = True
             continue
-        if raw.strip().startswith(("•", "-", "*", "●", "·", "◦")) and len(line.split()) > 10:
-            continue  # bullet describing work, not a title line
-        dm = DATE_RANGE_RE.search(line) or YEAR_RE.search(line)
-        no_year = YEAR_RE.sub("", DATE_RANGE_RE.sub("", line)).strip(" |,–—-()")
-        title, company = no_year, ""
-        m = re.split(r"\s+at\s+|\s+@\s+|\s*\|\s*|\s+[–—-]\s+|,\s+", no_year, maxsplit=1)
-        if len(m) == 2:
-            a, b = m[0].strip(), m[1].strip(" |,–—-")
-            if TITLE_WORDS.search(a):
-                title, company = a, b
-            else:
-                title, company = b, a
-        company = re.split(r"\s*[|,(]\s*", company)[0].strip()
-        summary = ""
-        if i + 1 < len(lines) and _strip_bullet(lines[i + 1]) and not TITLE_WORDS.search(lines[i + 1][:40]):
-            summary = _strip_bullet(lines[i + 1])[:200]
-        items.append({"title": title[:80], "company": company[:80], "duration": dm.group(0) if dm else "",
-                      "summary": summary})
-    return items[:6]
+        line = raw.strip()
+        if cur is not None and last_was_desc and cur["desc"] and not DATE_RANGE_RE.search(line) and (
+                line[:1].islower() or (not cur["desc"][-1].rstrip().endswith((".", "!", "?"))
+                                       and not _looks_like_header(line))):
+            cur["desc"][-1] += " " + line  # wrapped bullet continues on this line
+            continue
+        if _is_description(line) and not DATE_RANGE_RE.search(line):
+            if cur is None:
+                cur = {"head": [], "desc": []}
+                blocks.append(cur)
+            cur["desc"].append(line)
+            last_was_desc = True
+            continue
+        head = cur["head"] if cur else []
+        complete = (any(DATE_RANGE_RE.search(h) for h in head) and any(TITLE_WORDS.search(h) for h in head))
+        if cur is None or cur["desc"] or (complete and TITLE_WORDS.search(line)):
+            cur = {"head": [], "desc": []}
+            blocks.append(cur)
+        cur["head"].append(line)
+        last_was_desc = False
+    return [b for b in blocks if b["head"]]
+
+
+def _role_from_block(block: dict) -> dict:
+    duration, frags = "", []
+    for line in block["head"]:
+        dm = DATE_RANGE_RE.search(line)
+        if dm and not duration:
+            duration = dm.group(0).strip()
+        rest = DATE_RANGE_RE.sub("  ", line)
+        for f in FRAG_SPLIT_RE.split(rest):
+            f = f.strip(" |,–—-()")
+            if f and not YEAR_RE.fullmatch(f) and not _is_location(f):
+                frags.append(f)
+    titles = [f for f in frags if TITLE_WORDS.search(f)]
+    title = titles[0] if titles else (frags[0] if frags else "")
+    others = [f for f in frags if f != title]
+    company = others[0] if others else ""
+    duration = re.sub(r"\s*(?:[-–—]|to)\s*", " - ", duration, count=1, flags=re.IGNORECASE)
+    summary = " ".join(block["desc"])
+    if len(summary) > 400:
+        summary = summary[:400].rsplit(" ", 1)[0] + "…"
+    return {"title": title[:80], "company": company[:80], "duration": duration, "summary": summary}
+
+
+def _parse_experience(lines: list[str]) -> list[dict]:
+    roles = [_role_from_block(b) for b in _experience_blocks(lines)]
+    return [r for r in roles if r["title"] and (r["company"] or r["duration"] or TITLE_WORDS.search(r["title"]))][:6]
 
 
 def _parse_projects(lines: list[str]) -> list[dict]:
@@ -215,7 +307,7 @@ def _parse_projects(lines: list[str]) -> list[dict]:
         line = _strip_bullet(raw)
         if not line:
             continue
-        is_bullet = raw.strip()[:1] in "•-*●▪·◦"
+        is_bullet = _is_bullet(raw)
         head = re.split(r"\s*[|:–—]\s*|\s+-\s+", line, maxsplit=1)
         looks_title = not is_bullet and (len(line.split()) <= 12 or (len(head) == 2 and len(head[0].split()) <= 6))
         if looks_title:
@@ -260,7 +352,7 @@ def _first(pattern: re.Pattern, text: str) -> str:
 
 def parse_resume_text(text: str, use_llm: bool = True) -> dict:
     lines = [ln.strip() for ln in text.splitlines()]
-    lines = [ln for ln in lines if ln]
+    lines = _merge_lone_bullets([ln for ln in lines if ln])
     sections = _split_sections(lines)
     header_text = "\n".join(sections.get("header", [])[:12])
 
