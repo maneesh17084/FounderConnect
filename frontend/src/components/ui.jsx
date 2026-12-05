@@ -29,6 +29,7 @@ export function Card({ className, children, ...props }) {
 const BADGE = {
   slate: 'bg-slate-100 text-slate-700',
   brand: 'bg-brand-50 text-brand-700',
+  accent: 'bg-accent-50 text-accent-600',
   green: 'bg-green-50 text-green-700',
   amber: 'bg-amber-50 text-amber-700',
   red: 'bg-red-50 text-red-700',
@@ -55,8 +56,8 @@ export function StatusBadge({ status }) {
 }
 
 export function scoreColor(score) {
-  if (score >= 75) return { text: 'text-green-600', stroke: '#16A34A', bg: 'bg-green-500', label: 'High match' }
-  if (score >= 55) return { text: 'text-brand-600', stroke: '#4F46E5', bg: 'bg-brand-500', label: 'Good match' }
+  if (score >= 75) return { text: 'text-brand-700', stroke: '#0B5F56', bg: 'bg-brand-700', label: 'High match' }
+  if (score >= 55) return { text: 'text-brand-600', stroke: '#3FAE9F', bg: 'bg-brand-400', label: 'Good match' }
   if (score >= 35) return { text: 'text-amber-600', stroke: '#F59E0B', bg: 'bg-amber-500', label: 'Partial match' }
   return { text: 'text-slate-500', stroke: '#94A3B8', bg: 'bg-slate-400', label: 'Low match' }
 }
@@ -190,7 +191,7 @@ export function initials(name = '') {
   return name.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase()
 }
 
-const AVATAR_COLORS = ['bg-indigo-100 text-indigo-700', 'bg-emerald-100 text-emerald-700', 'bg-amber-100 text-amber-700',
+const AVATAR_COLORS = ['bg-brand-100 text-brand-800', 'bg-emerald-100 text-emerald-700', 'bg-amber-100 text-amber-700',
   'bg-sky-100 text-sky-700', 'bg-rose-100 text-rose-700', 'bg-violet-100 text-violet-700', 'bg-teal-100 text-teal-700']
 export function Avatar({ name, size = 'md' }) {
   const n = [...(name || '')].reduce((a, ch) => a + ch.charCodeAt(0), 0)

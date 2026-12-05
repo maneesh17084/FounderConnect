@@ -1,18 +1,30 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-200: #c7d2fe;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca;
-  --color-ink: #0f172a;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Deep teal brand with a saffron accent. */
+  --color-brand-50: #effaf8;
+  --color-brand-100: #d5f2ec;
+  --color-brand-200: #a9e3d8;
+  --color-brand-300: #72cbbd;
+  --color-brand-400: #3fae9f;
+  --color-brand-500: #1f9384;
+  --color-brand-600: #0e766a;
+  --color-brand-700: #0b5f56;
+  --color-brand-800: #0c4c46;
+  --color-brand-900: #0d3f3a;
+  --color-accent-50: #fff7ea;
+  --color-accent-100: #ffeac7;
+  --color-accent-400: #f7a531;
+  --color-accent-500: #ea8a0c;
+  --color-accent-600: #a4540a;
+  --color-accent-700: #86420b;
+  --color-canvas: #f7f6f2;
+  --color-ink: #0f1f1d;
 }
 
 html, body, #root { height: 100%; }
-body { @apply bg-slate-50 text-ink antialiased; }
+body { @apply bg-canvas text-ink antialiased; }
 ::selection { background: var(--color-brand-200); }
 
 @layer components {

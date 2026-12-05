@@ -53,14 +53,14 @@ export default function Landing() {
         </nav>
       </header>
 
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-x-0 top-0 -z-10 h-[520px] bg-gradient-to-b from-brand-50 to-white" />
+      <section className="relative isolate overflow-hidden">
+        <div className="absolute inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(60%_60%_at_15%_0%,var(--color-accent-100),transparent_70%),radial-gradient(55%_70%_at_90%_10%,var(--color-brand-100),transparent_70%)]" />
         <div className="mx-auto max-w-4xl px-6 pb-16 pt-16 text-center sm:pt-24">
-          <span className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white px-3 py-1 text-xs font-medium text-brand-700">
+          <span className="inline-flex items-center gap-2 rounded-full border border-accent-400/40 bg-white px-3 py-1 text-xs font-medium text-accent-600">
             <Sparkles className="size-3.5" /> AI-powered startup outreach for India
           </span>
-          <h1 className="mt-6 text-4xl font-bold tracking-tight text-ink sm:text-6xl">
-            Your next opportunity starts with the <span className="text-brand-600">right connection.</span>
+          <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-ink sm:text-6xl">
+            Your next opportunity starts with the <span className="relative whitespace-nowrap text-brand-600">right connection.<span aria-hidden="true" className="absolute inset-x-0 -bottom-1 h-2 rounded-full bg-accent-400/50" /></span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-600">
             Find the Indian startup founders you have the most in common with, see exactly why they're relevant,
@@ -104,7 +104,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="border-t border-slate-100 bg-slate-50">
+      <section className="border-t border-slate-100 bg-canvas">
         <div className="mx-auto grid max-w-6xl gap-8 px-6 py-16 md:grid-cols-3">
           {POINTS.map((p) => (
             <div key={p.title} className="flex gap-4">

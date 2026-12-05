@@ -20,7 +20,7 @@ OVERLAY = r"""
       transition:transform .08s ease-out;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
     #fc-cursor.down{transform:scale(.82)}
     #fc-ripple{position:fixed;z-index:2147483646;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;
-      background:rgba(79,70,229,.35);pointer-events:none;opacity:0}
+      background:rgba(14,118,106,.35);pointer-events:none;opacity:0}
     #fc-ripple.go{animation:fcr .45s ease-out}
     @keyframes fcr{from{opacity:1;transform:scale(.3)}to{opacity:0;transform:scale(1.6)}}
     #fc-cap{position:fixed;z-index:2147483645;left:50%;bottom:22px;transform:translateX(-50%);max-width:80%;
