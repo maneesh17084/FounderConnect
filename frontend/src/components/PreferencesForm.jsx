@@ -15,8 +15,8 @@ export const defaultPreferences = () => ({
 function Chip({ active, onClick, children }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={active}
-      className={cx('inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm transition',
-        active ? 'border-brand-600 bg-brand-50 font-medium text-brand-700' : 'border-slate-300 bg-white text-slate-600 hover:border-slate-400')}>
+      className={cx('inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm transition',
+        active ? 'border-brand-600 bg-brand-50 font-medium text-brand-700' : 'border-slate-900/15 bg-white/60 text-slate-600 hover:border-slate-400')}>
       {active && <Check className="size-3.5" />}
       {children}
     </button>

@@ -116,7 +116,7 @@ export default function FounderProfile() {
             </div>
           )}
         </div>
-        <div className="mt-5 flex flex-wrap gap-2 border-t border-slate-100 pt-5">
+        <div className="mt-5 flex flex-wrap gap-2 border-t border-slate-900/[.06] pt-5">
           <Link to={`/compose/${f.id}`}><Button icon={Sparkles}>{f.outreach?.body ? 'Open email draft' : 'Generate email'}</Button></Link>
           <Button variant="secondary" loading={saving} onClick={toggleSave} icon={saved ? BookmarkCheck : Bookmark}>
             {saved ? 'Saved' : 'Save founder'}
@@ -129,7 +129,7 @@ export default function FounderProfile() {
           {m && (
             <Section title="Why you match" icon={Sparkles}>
               {m.common_ground.length > 0 && (
-                <div className="mb-3 rounded-lg bg-green-50 p-3">
+                <div className="mb-3 rounded-xl bg-green-50 p-3">
                   <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-green-800"><Users className="size-3.5" />What you have in common</p>
                   <ul className="space-y-1 text-sm text-green-900">{m.common_ground.map((c) => <li key={c}>• {c}</li>)}</ul>
                 </div>
@@ -153,7 +153,7 @@ export default function FounderProfile() {
               <div><dt className="text-xs text-slate-500">Previously</dt><dd>{f.previous_companies.join(', ') || <span className="text-slate-400">Not stated in source</span>}</dd></div>
             </dl>
             {f.cofounders?.length > 0 && (
-              <div className="mt-4 border-t border-slate-100 pt-3 text-sm">
+              <div className="mt-4 border-t border-slate-900/[.06] pt-3 text-sm">
                 <span className="text-xs text-slate-500">Co-founders: </span>
                 {f.cofounders.map((c, i) => (
                   <span key={c.id}>{i > 0 && ', '}<Link to={`/founders/${c.id}`} className="text-brand-600 hover:underline">{c.name}</Link></span>
@@ -170,7 +170,7 @@ export default function FounderProfile() {
               <div><dt className="text-xs text-slate-500">Stage</dt><dd>{s.stage}</dd></div>
               <div><dt className="text-xs text-slate-500">Website</dt><dd><a className="text-brand-600 hover:underline" href={s.website} target="_blank" rel="noreferrer">{s.domain}</a></dd></div>
             </dl>
-            <div className="mt-4 rounded-lg bg-slate-50 p-3 text-sm">
+            <div className="mt-4 rounded-xl bg-white/45 p-3 text-sm">
               <p className="text-xs font-semibold text-slate-700">Why it's in our database</p>
               <p className="text-slate-600">{s.selection_reason}</p>
             </div>
@@ -229,7 +229,7 @@ export default function FounderProfile() {
                 <ul className="mt-1 space-y-0.5 font-mono">{f.contact.candidates.slice(1).map((c) => <li key={c.email}>{c.email}</li>)}</ul>
               </details>
             )}
-            <p className="mt-3 rounded-lg bg-amber-50 p-2 text-xs text-amber-800">
+            <p className="mt-3 rounded-xl bg-amber-50 p-2 text-xs text-amber-800">
               Assignment mode: emails are never sent to this address, only to your test inbox.
             </p>
           </Section>

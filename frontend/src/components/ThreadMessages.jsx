@@ -50,7 +50,7 @@ function MessageEditor({ draft, kind, tone, onChange }) {
   }, (o) => `${cfg.title} sent to your test inbox (${o.delivered_to}).`)
 
   return (
-    <div className={cx('rounded-lg border p-4', enabled ? 'border-slate-200' : 'border-dashed border-slate-200 bg-slate-50/60')}>
+    <div className={cx('rounded-xl border p-4', enabled ? 'border-slate-900/10' : 'border-dashed border-slate-900/10 bg-white/30')}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="flex items-center gap-2 text-sm font-semibold"><cfg.icon className="size-4 text-brand-600" />{cfg.title}</h3>
         {msg?.sent_at ? <Badge color="green">Test sent</Badge> : msg ? <Badge color="amber">Draft</Badge> : null}
@@ -106,7 +106,7 @@ export default function ThreadMessages({ draft, tone, onChange }) {
           <label className="flex items-center gap-2 text-xs text-slate-500">
             What happened?
             <select value={draft.status} onChange={(e) => setStatus(e.target.value)} aria-label="Outreach status"
-              className="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs text-slate-700">
+              className="rounded-md border border-slate-900/10 bg-white/60 px-2 py-1 text-xs text-slate-700">
               {AFTER_SEND.map((k) => <option key={k} value={k}>{STATUS[k].label}</option>)}
             </select>
           </label>

@@ -30,15 +30,15 @@ function Sidebar({ onNavigate }) {
       <nav className="flex-1 space-y-1 px-3" aria-label="Main">
         {NAV.map(({ to, label, icon: Icon }) => (
           <NavLink key={to} to={to} onClick={onNavigate}
-            className={({ isActive }) => cx('flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition',
-              isActive ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900')}>
+            className={({ isActive }) => cx('flex items-center gap-3 rounded-3xl px-3 py-2 text-sm font-medium transition',
+              isActive ? 'bg-white/80 text-brand-700 shadow-[0_1px_0_rgb(255_255_255),0_4px_14px_-6px_rgb(15_31_29/.18)]' : 'text-slate-600 hover:bg-white/50 hover:text-slate-900')}>
             <Icon className="size-4" />
             {label}
           </NavLink>
         ))}
       </nav>
-      <div className="space-y-3 border-t border-slate-200 p-4">
-        <div className="rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
+      <div className="space-y-3 border-t border-white/60 p-4">
+        <div className="rounded-xl bg-white/45 p-3 text-xs text-slate-600">
           <div className="mb-1 flex items-center gap-2 font-medium text-slate-700">
             <span className={cx('size-2 rounded-full', llm?.available ? 'bg-green-500' : 'bg-amber-500')} />
             {llm?.available ? `AI: ${llm.model}` : 'AI: template mode'}
@@ -51,7 +51,7 @@ function Sidebar({ onNavigate }) {
           )}
         </div>
         {candidate && (
-          <Link to="/profile" onClick={onNavigate} className="flex items-center gap-3 rounded-lg p-1 hover:bg-slate-50">
+          <Link to="/profile" onClick={onNavigate} className="flex items-center gap-3 rounded-xl p-1 hover:bg-white/45">
             <Avatar name={candidate.name} size="sm" />
             <div className="min-w-0">
               <div className="truncate text-sm font-medium">{candidate.name}</div>
@@ -72,7 +72,7 @@ export default function Layout() {
     // Public view of the dataset for visitors without a profile.
     return (
       <div className="min-h-full">
-        <header className="border-b border-slate-200 bg-white">
+        <header className="glass sticky top-2 z-30 mx-2 mt-2 rounded-3xl">
           <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
             <Logo />
             <Link to="/onboarding" className="text-sm font-medium text-brand-600">Get started →</Link>
@@ -87,20 +87,20 @@ export default function Layout() {
   if (!candidate.preferences) return <Navigate to="/onboarding?step=3" replace />
   return (
     <div className="flex min-h-full">
-      <aside className="fixed inset-y-0 left-0 hidden w-60 border-r border-slate-200 bg-white lg:block">
+      <aside className="glass fixed inset-y-3 left-3 hidden w-60 overflow-hidden rounded-[28px] lg:block">
         <Sidebar />
       </aside>
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-slate-900/30" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-64 bg-white shadow-xl">
+          <div className="absolute inset-0 bg-slate-900/20 backdrop-blur-sm" onClick={() => setOpen(false)} />
+          <aside className="glass-strong absolute inset-y-2 left-2 w-64 rounded-[28px]">
             <button className="absolute right-3 top-5 text-slate-500" onClick={() => setOpen(false)} aria-label="Close menu"><X className="size-5" /></button>
             <Sidebar onNavigate={() => setOpen(false)} />
           </aside>
         </div>
       )}
-      <div className="flex-1 lg:pl-60">
-        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur lg:hidden">
+      <div className="min-w-0 flex-1 lg:pl-[16.5rem]">
+        <header className="sticky top-0 z-30 flex items-center gap-3 glass m-2 rounded-3xl px-4 py-3 lg:hidden">
           <button onClick={() => setOpen(true)} aria-label="Open menu"><Menu className="size-5" /></button>
           <Logo />
         </header>

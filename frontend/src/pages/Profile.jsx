@@ -114,7 +114,7 @@ function ResumeCard() {
       <h2 className="mb-1 flex items-center gap-2 font-semibold"><Paperclip className="size-4 text-brand-600" />CV attachment</h2>
       <p className="mb-4 text-xs text-slate-500">Attached to your test emails. Only your session can read it.</p>
       {cv ? (
-        <div className="flex items-center gap-3 rounded-lg border border-slate-200 p-3">
+        <div className="flex items-center gap-3 rounded-xl border border-slate-900/10 p-3">
           <FileText className="size-5 shrink-0 text-slate-400" />
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-medium">{cv.filename}</div>
@@ -129,7 +129,7 @@ function ResumeCard() {
           </button>
         </div>
       ) : (
-        <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-600">No CV file stored. Emails are sent without an attachment.</p>
+        <p className="rounded-xl bg-white/45 p-3 text-sm text-slate-600">No CV file stored. Emails are sent without an attachment.</p>
       )}
       <input ref={input} type="file" accept=".pdf,.docx" className="hidden" onChange={(e) => replace(e.target.files[0])} />
       <Button className="mt-3" variant="secondary" size="sm" icon={Upload} loading={busy === 'upload'} onClick={() => input.current.click()}>

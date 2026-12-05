@@ -50,14 +50,14 @@ export default function Dashboard() {
 
       <div className="mt-8 grid gap-6 lg:grid-cols-5">
         <Card className="lg:col-span-3">
-          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+          <div className="flex items-center justify-between border-b border-slate-900/[.06] px-5 py-4">
             <h2 className="font-semibold">Top recommended founders</h2>
             <Link to="/discover" className="text-sm font-medium text-brand-600 hover:text-brand-700">View all</Link>
           </div>
           <ul className="divide-y divide-slate-100">
             {data.top_matches.map((m) => (
               <li key={m.founder_id}>
-                <Link to={`/founders/${m.founder_id}`} className="flex items-center gap-4 px-5 py-4 hover:bg-slate-50">
+                <Link to={`/founders/${m.founder_id}`} className="flex items-center gap-4 px-5 py-4 hover:bg-white/45">
                   <Avatar name={m.name} />
                   <div className="min-w-0 flex-1">
                     <div className="font-medium">{m.name}</div>
@@ -72,7 +72,7 @@ export default function Dashboard() {
         </Card>
 
         <Card className="lg:col-span-2">
-          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+          <div className="flex items-center justify-between border-b border-slate-900/[.06] px-5 py-4">
             <h2 className="font-semibold">Recent activity</h2>
             <Link to="/outreach" className="text-sm font-medium text-brand-600 hover:text-brand-700">Tracker</Link>
           </div>
@@ -84,7 +84,7 @@ export default function Dashboard() {
             <ul className="divide-y divide-slate-100">
               {data.recent.map((o) => (
                 <li key={o.id}>
-                  <Link to={`/compose/${o.founder_id}`} className="flex items-center gap-3 px-5 py-3 hover:bg-slate-50">
+                  <Link to={`/compose/${o.founder_id}`} className="flex items-center gap-3 px-5 py-3 hover:bg-white/45">
                     <Avatar name={o.founder.name} size="sm" />
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-medium">{o.founder.name}</div>

@@ -36,7 +36,7 @@ export default function FounderCard({ m, onToggleSave, saving }) {
         {m.matching_skills.slice(0, 4).map((sk) => <Badge key={sk}>{sk}</Badge>)}
       </div>
 
-      <div className="mt-4 flex-1 rounded-lg bg-slate-50 p-3">
+      <div className="mt-4 flex-1 rounded-xl bg-white/45 p-3">
         <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-slate-700"><Sparkles className="size-3.5 text-brand-600" />Why they're relevant to you</p>
         <ul className="space-y-1 text-sm text-slate-600">
           {m.reasons.slice(0, 3).map((r) => <li key={r} className="flex gap-2"><span className="text-brand-500">•</span>{r}</li>)}
@@ -62,7 +62,7 @@ function MiniBar({ label, hint, value, empty }) {
         <span>{label}</span>
         <span className="font-medium text-slate-700">{v ? `${v}%` : '—'}</span>
       </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+      <div className="h-1.5 overflow-hidden rounded-full bg-slate-900/[.05]">
         <div className={cx('h-full rounded-full', scoreColor(v).bg)} style={{ width: `${v}%` }} />
       </div>
       {!v && empty && <div className="mt-1 text-[11px] text-slate-400">{empty}</div>}

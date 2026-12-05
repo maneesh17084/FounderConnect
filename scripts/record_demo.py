@@ -16,6 +16,8 @@ W, H = 1280, 720
 OVERLAY = r"""
 (() => {
   const css = `
+    /* recording only: headless Chrome repaints backdrop blur on every cursor step, which slows capture; over the smooth background the cards look the same without it */
+    .glass,.card,aside.glass{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
     #fc-cursor{position:fixed;z-index:2147483647;width:22px;height:22px;margin:-3px 0 0 -3px;pointer-events:none;
       transition:transform .08s ease-out;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
     #fc-cursor.down{transform:scale(.82)}

@@ -128,7 +128,7 @@ export default function Discover() {
               <SlidersHorizontal className="size-4" />
               {data.count} of {data.total} founders · sorted by
               <label className="sr-only" htmlFor="sort">Sort</label>
-              <select id="sort" value={sort} onChange={(e) => setSort(e.target.value)} className="rounded-md border border-slate-200 bg-white px-2 py-1 text-sm text-slate-700">
+              <select id="sort" value={sort} onChange={(e) => setSort(e.target.value)} className="rounded-md border border-slate-900/10 bg-white/60 px-2 py-1 text-sm text-slate-700">
                 <option value="match">best overall match</option>
                 <option value="connection">personal connection</option>
                 <option value="fit">career fit</option>

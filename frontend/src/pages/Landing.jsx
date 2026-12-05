@@ -43,8 +43,8 @@ export default function Landing() {
     }
   }
   return (
-    <div className="min-h-full bg-white">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+    <div className="min-h-full">
+      <header className="glass sticky top-3 z-30 mx-auto mt-3 flex max-w-6xl items-center justify-between rounded-full py-2.5 pl-5 pr-2.5">
         <Logo />
         <nav className="flex items-center gap-2">
           <button onClick={() => setVideo(true)} className="hidden px-3 text-sm text-slate-600 hover:text-slate-900 sm:block">How it works</button>
@@ -54,9 +54,8 @@ export default function Landing() {
       </header>
 
       <section className="relative isolate overflow-hidden">
-        <div className="absolute inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(60%_60%_at_15%_0%,var(--color-accent-100),transparent_70%),radial-gradient(55%_70%_at_90%_10%,var(--color-brand-100),transparent_70%)]" />
         <div className="mx-auto max-w-4xl px-6 pb-16 pt-16 text-center sm:pt-24">
-          <span className="inline-flex items-center gap-2 rounded-full border border-accent-400/40 bg-white px-3 py-1 text-xs font-medium text-accent-600">
+          <span className="inline-flex items-center gap-2 rounded-full border border-accent-400/40 bg-white/60 px-3 py-1 text-xs font-medium text-accent-600">
             <Sparkles className="size-3.5" /> AI-powered startup outreach for India
           </span>
           <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-ink sm:text-6xl">
@@ -77,7 +76,7 @@ export default function Landing() {
           {status?.data && (
             <div className="mx-auto mt-10 grid max-w-lg grid-cols-3 gap-4">
               {[[status.data.startups, 'Indian startups'], [status.data.founders, 'founders, all sourced'], ['₹0', 'API cost']].map(([v, l]) => (
-                <div key={l} className="rounded-xl border border-slate-200 bg-white px-3 py-4">
+                <div key={l} className="glass rounded-3xl px-3 py-4">
                   <div className="text-2xl font-semibold text-ink">{v}</div>
                   <div className="text-xs text-slate-500">{l}</div>
                 </div>
@@ -94,7 +93,7 @@ export default function Landing() {
           {STEPS.map((s, i) => (
             <div key={s.title} className="card p-6">
               <div className="flex items-center gap-3">
-                <div className="flex size-10 items-center justify-center rounded-lg bg-brand-600 text-white"><s.icon className="size-5" /></div>
+                <div className="flex size-10 items-center justify-center rounded-xl bg-brand-600 text-white"><s.icon className="size-5" /></div>
                 <span className="text-sm font-medium text-slate-400">Step {i + 1}</span>
               </div>
               <h3 className="mt-4 font-semibold">{s.title}</h3>
@@ -104,7 +103,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="border-t border-slate-100 bg-canvas">
+      <section className="border-t border-slate-900/[.06] bg-canvas">
         <div className="mx-auto grid max-w-6xl gap-8 px-6 py-16 md:grid-cols-3">
           {POINTS.map((p) => (
             <div key={p.title} className="flex gap-4">
@@ -120,7 +119,7 @@ export default function Landing() {
 
       <DemoVideoModal open={video} onClose={() => setVideo(false)} />
 
-      <footer className="border-t border-slate-200">
+      <footer className="border-t border-slate-900/10">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6 text-xs text-slate-500">
           <span>FounderConnect: a cold-outreach tool built for the Proofr assignment. Test mode: emails go only to your own inbox.</span>
           <Link to="/data" className="hover:text-slate-800">Data sources & methodology</Link>

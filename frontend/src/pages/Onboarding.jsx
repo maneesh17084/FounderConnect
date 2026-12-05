@@ -16,7 +16,7 @@ function Stepper({ step }) {
       {STEPS.map((s, i) => (
         <li key={s} className="flex flex-1 items-center gap-2">
           <span className={cx('flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
-            i < step ? 'bg-brand-600 text-white' : i === step ? 'bg-brand-100 text-brand-700 ring-2 ring-brand-600' : 'bg-slate-100 text-slate-500')}>
+            i < step ? 'bg-brand-600 text-white' : i === step ? 'bg-brand-100 text-brand-700 ring-2 ring-brand-600' : 'bg-slate-900/[.05] text-slate-500')}>
             {i < step ? <CheckCircle2 className="size-4" /> : i + 1}
           </span>
           <span className={cx('hidden sm:inline', i === step ? 'font-medium text-ink' : 'text-slate-500')}>{s}</span>
@@ -119,8 +119,8 @@ export default function Onboarding() {
   }
 
   return (
-    <div className="min-h-full bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
+    <div className="min-h-full bg-white/45">
+      <header className="border-b border-slate-900/10 bg-white/60">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-6 py-4">
           <Logo />
           <span className="text-sm text-slate-500">Step {step + 1} of 3</span>
@@ -137,8 +137,8 @@ export default function Onboarding() {
               onDragOver={(e) => { e.preventDefault(); setDrag(true) }}
               onDragLeave={() => setDrag(false)}
               onDrop={(e) => { e.preventDefault(); setDrag(false); upload(e.dataTransfer.files[0]) }}
-              className={cx('mt-8 flex flex-col items-center rounded-2xl border-2 border-dashed bg-white px-6 py-14 text-center transition',
-                drag ? 'border-brand-500 bg-brand-50' : 'border-slate-300')}
+              className={cx('mt-8 flex flex-col items-center rounded-3xl border-2 border-dashed bg-white/60 px-6 py-14 text-center transition',
+                drag ? 'border-brand-500 bg-brand-50' : 'border-slate-900/15')}
             >
               {busy ? (
                 <>
@@ -183,7 +183,7 @@ export default function Onboarding() {
               </p>
             )}
             {resumeFile && (
-              <label className="mt-4 flex items-start gap-3 rounded-lg border border-slate-200 bg-white p-3 text-sm">
+              <label className="mt-4 flex items-start gap-3 rounded-xl border border-slate-900/10 bg-white/60 p-3 text-sm">
                 <input type="checkbox" className="mt-0.5 size-4 accent-brand-600" checked={keepCv} onChange={(e) => setKeepCv(e.target.checked)} />
                 <span>
                   <span className="font-medium">Attach {resumeFile.name} to my emails</span>
@@ -205,7 +205,7 @@ export default function Onboarding() {
             <h1 className="text-3xl font-semibold tracking-tight">What are you looking for?</h1>
             <p className="mt-2 text-slate-600">We use this to rank founders and to write the ask in each email.</p>
             <div className="card mt-6 p-6"><PreferencesForm value={prefs} onChange={setPrefs} /></div>
-            <div className="mt-4 rounded-lg bg-brand-50 px-4 py-3 text-sm text-brand-800">
+            <div className="mt-4 rounded-xl bg-brand-50 px-4 py-3 text-sm text-brand-800">
               <span className="font-medium">Your selection: </span>
               {[prefs.preferred_role, prefs.industries.join(', ') || 'any industry', prefs.locations.join(', '), prefs.work_mode].filter(Boolean).join(' · ')}
             </div>

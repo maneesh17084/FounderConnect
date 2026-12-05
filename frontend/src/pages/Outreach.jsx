@@ -60,7 +60,7 @@ function Pipeline() {
     <>
       <label className="sr-only" htmlFor={`st-${view}-${o.id}`}>Status</label>
       <select id={`st-${view}-${o.id}`} value={o.status} onChange={(e) => change(o, e.target.value)}
-        className={cx('rounded-md border border-slate-200 bg-white px-2 py-1 text-xs', cls)}>
+        className={cx('rounded-md border border-slate-900/10 bg-white/60 px-2 py-1 text-xs', cls)}>
         {(o.sent_at ? AFTER_SEND : BEFORE_SEND).map((s) => (
           <option key={s} value={s}>{STATUS[s].label}</option>
         ))}
@@ -74,7 +74,7 @@ function Pipeline() {
       <div className="mb-4 grid grid-cols-4 gap-3 lg:grid-cols-8">
         {ORDER.map((s) => (
           <button key={s} onClick={() => setFilter(filter === s ? '' : s)}
-            className={cx('card px-4 py-3 text-left transition', filter === s ? 'border-brand-500 ring-2 ring-brand-100' : 'hover:border-slate-300')}>
+            className={cx('card px-4 py-3 text-left transition', filter === s ? 'border-brand-500 ring-2 ring-brand-100' : 'hover:border-slate-900/15')}>
             <div className="text-xs text-slate-500">{STATUS[s].label}</div>
             <div className="text-2xl font-semibold">{counts[s]}</div>
           </button>
@@ -87,9 +87,9 @@ function Pipeline() {
           <input className="input pl-9" placeholder="Search founder, company, subject, notes" value={q} onChange={(e) => setQ(e.target.value)} />
         </label>
         <div className="flex-1" />
-        <div className="inline-flex rounded-lg border border-slate-200 bg-white" role="group" aria-label="View">
-          <button onClick={() => setView('table')} aria-pressed={view === 'table'} className={cx('flex items-center gap-1 rounded-l-lg px-3 py-2 text-xs font-medium', view === 'table' ? 'bg-slate-100' : 'text-slate-500')}><Rows3 className="size-3.5" />Table</button>
-          <button onClick={() => setView('board')} aria-pressed={view === 'board'} className={cx('flex items-center gap-1 rounded-r-lg px-3 py-2 text-xs font-medium', view === 'board' ? 'bg-slate-100' : 'text-slate-500')}><Columns3 className="size-3.5" />Board</button>
+        <div className="inline-flex rounded-full bg-slate-900/[.06] p-1" role="group" aria-label="View">
+          <button onClick={() => setView('table')} aria-pressed={view === 'table'} className={cx('flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium transition', view === 'table' ? 'bg-white text-brand-700 shadow-[0_1px_0_rgb(255_255_255),0_2px_8px_-2px_rgb(15_31_29/.2)]' : 'text-slate-500')}><Rows3 className="size-3.5" />Table</button>
+          <button onClick={() => setView('board')} aria-pressed={view === 'board'} className={cx('flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium transition', view === 'board' ? 'bg-white text-brand-700 shadow-[0_1px_0_rgb(255_255_255),0_2px_8px_-2px_rgb(15_31_29/.2)]' : 'text-slate-500')}><Columns3 className="size-3.5" />Board</button>
         </div>
         {undrafted.length > 0 && (
           <Button size="sm" icon={Sparkles} onClick={() => setBatch(undrafted.slice(0, 20).map((o) => ({ id: o.founder_id, name: o.founder.name, startup: o.founder.startup.name })))}>
@@ -105,9 +105,9 @@ function Pipeline() {
           {ORDER.filter((st) => !filter || st === filter).map((st) => {
             const col = shown.filter((r) => r.status === st)
             return (
-              <div key={st} className="w-52 shrink-0 rounded-xl bg-slate-100/70 p-2">
+              <div key={st} className="w-52 shrink-0 rounded-2xl bg-white/40 p-2">
                 <div className="mb-2 flex items-center justify-between px-1 text-xs font-semibold text-slate-600">
-                  {STATUS[st].label}<span className="rounded-full bg-white px-2 text-slate-500">{col.length}</span>
+                  {STATUS[st].label}<span className="rounded-full bg-white/60 px-2 text-slate-500">{col.length}</span>
                 </div>
                 <div className="space-y-2">
                   {col.map((o) => (
@@ -128,7 +128,7 @@ function Pipeline() {
       )}
       {view === 'table' && shown.length > 0 && <Card className="overflow-x-auto">
         <table className="w-full min-w-[720px] text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+          <thead className="border-b border-slate-900/10 bg-white/45 text-left text-xs uppercase tracking-wide text-slate-500">
             <tr>
               <th className="px-4 py-3 font-medium">Founder</th>
               <th className="px-4 py-3 font-medium">Match</th>
@@ -140,7 +140,7 @@ function Pipeline() {
           </thead>
           <tbody className="divide-y divide-slate-100">
             {shown.map((o) => (
-              <tr key={o.id} className="hover:bg-slate-50/60">
+              <tr key={o.id} className="hover:bg-white/30">
                 <td className="px-4 py-3">
                   <Link to={`/founders/${o.founder_id}`} className="flex items-center gap-3">
                     <Avatar name={o.founder.name} size="sm" />
@@ -200,23 +200,23 @@ function TestInbox() {
           <button onClick={load} className="text-slate-500 hover:text-slate-800" aria-label="Refresh"><RefreshCw className="size-4" /></button>
         </div>
         {msgs.map((m) => (
-          <button key={m.id} onClick={() => setOpen(m.id)} className={cx('block w-full px-4 py-3 text-left', cur.id === m.id ? 'bg-brand-50' : 'hover:bg-slate-50')}>
+          <button key={m.id} onClick={() => setOpen(m.id)} className={cx('block w-full px-4 py-3 text-left', cur.id === m.id ? 'bg-brand-50' : 'hover:bg-white/45')}>
             <div className="line-clamp-1 text-sm font-medium">{m.subject}</div>
             <div className="flex items-center gap-1 text-xs text-slate-500">{m.attachments?.length > 0 && <Paperclip className="size-3" />}to {m.to} · {m.date}</div>
           </button>
         ))}
       </Card>
       <Card className="p-5 lg:col-span-3">
-        <div className="border-b border-slate-100 pb-3 text-sm">
+        <div className="border-b border-slate-900/[.06] pb-3 text-sm">
           <div className="font-semibold">{cur.subject}</div>
           <div className="text-xs text-slate-500">From {cur.from} → {cur.to}</div>
           <div className="text-xs text-slate-400">{cur.date}</div>
         </div>
         <pre className="mt-4 whitespace-pre-wrap font-sans text-sm leading-relaxed text-slate-700">{cur.body}</pre>
         {cur.attachments?.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-3">
+          <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-900/[.06] pt-3">
             {cur.attachments.map((a) => (
-              <span key={a.filename} className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs">
+              <span key={a.filename} className="inline-flex items-center gap-2 rounded-md border border-slate-900/10 bg-white/45 px-2.5 py-1.5 text-xs">
                 <Paperclip className="size-3.5 text-slate-500" />{a.filename}<span className="text-slate-400">{(a.size / 1024).toFixed(0)} KB</span>
               </span>
             ))}
@@ -233,7 +233,7 @@ export default function Outreach() {
   return (
     <div>
       <PageHeader title="Outreach activity" subtitle="Who you contacted and what happened next." />
-      <div className="mb-6 flex gap-1 border-b border-slate-200" role="tablist">
+      <div className="mb-6 flex gap-1 border-b border-slate-900/10" role="tablist">
         {[['pipeline', 'Pipeline', Send], ['inbox', 'Test inbox', Inbox]].map(([k, label, Icon]) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setParams(k === 'pipeline' ? {} : { tab: k })}
             className={cx('-mb-px flex items-center gap-2 border-b-2 px-4 py-2 text-sm font-medium', tab === k ? 'border-brand-600 text-brand-700' : 'border-transparent text-slate-500 hover:text-slate-800')}>

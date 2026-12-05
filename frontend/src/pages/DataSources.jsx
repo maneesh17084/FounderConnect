@@ -60,7 +60,7 @@ export default function DataSources() {
         <h2 className="mb-3 font-semibold">How founder emails are found and checked</h2>
         <ol className="grid gap-3 md:grid-cols-5">
           {STEPS.map(([t, d], i) => (
-            <li key={t} className="rounded-lg bg-slate-50 p-3">
+            <li key={t} className="rounded-xl bg-white/45 p-3">
               <div className="flex items-center gap-2 text-sm font-medium"><span className="flex size-5 items-center justify-center rounded-full bg-brand-600 text-[11px] text-white">{i + 1}</span>{t}</div>
               <p className="mt-1 text-xs text-slate-600">{d}</p>
             </li>

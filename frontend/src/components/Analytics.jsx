@@ -14,7 +14,7 @@ const fmtDay = (iso, bucket) => {
 
 function Tile({ label, value, hint }) {
   return (
-    <div className="rounded-lg bg-slate-50 px-4 py-3">
+    <div className="rounded-xl bg-white/45 px-4 py-3">
       <div className="text-xs text-slate-500">{label}</div>
       <div className="text-2xl font-semibold tracking-tight text-ink">{value}</div>
       {hint && <div className="text-[11px] text-slate-500">{hint}</div>}
@@ -42,10 +42,10 @@ export default function Analytics() {
     <Card className="mt-8 p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 font-semibold"><BarChart3 className="size-4 text-brand-600" />Outreach analytics</h2>
-        <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1" role="group" aria-label="Date range">
+        <div className="inline-flex rounded-full bg-slate-900/[.06] p-1" role="group" aria-label="Date range">
           {RANGES.map(([d, label]) => (
             <button key={d} onClick={() => setDays(d)} aria-pressed={days === d}
-              className={cx('rounded-md px-3 py-1 text-xs font-medium', days === d ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-600 hover:text-slate-900')}>
+              className={cx('rounded-full px-3 py-1 text-xs font-medium transition', days === d ? 'bg-white text-brand-700 shadow-[0_1px_0_rgb(255_255_255),0_2px_8px_-2px_rgb(15_31_29/.2)]' : 'text-slate-600 hover:text-slate-900')}>
               {label}
             </button>
           ))}
@@ -72,7 +72,7 @@ export default function Analytics() {
               </div>
               <div className="relative flex-1">
                 {ticks.map((v) => (
-                  <div key={v} className="absolute inset-x-0 border-t border-slate-100" style={{ top: H - (v / max) * H }} aria-hidden="true" />
+                  <div key={v} className="absolute inset-x-0 border-t border-slate-900/[.06]" style={{ top: H - (v / max) * H }} aria-hidden="true" />
                 ))}
                 <div className="absolute inset-x-0 top-0 flex items-end gap-[2px]" style={{ height: H }}>
                   {series.map((d, i) => (
@@ -81,7 +81,7 @@ export default function Analytics() {
                       <div className={cx('w-full max-w-6 rounded-t-[4px]', d.sent ? 'bg-brand-600' : '', hover === i && 'bg-brand-700')}
                         style={{ height: d.sent ? Math.max(3, (d.sent / max) * H) : 0 }} />
                       {hover === i && (
-                        <div className="pointer-events-none absolute bottom-full z-10 mb-1 w-max rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs shadow-md">
+                        <div className="pointer-events-none absolute bottom-full z-10 mb-1 w-max rounded-md border border-slate-900/10 bg-white/60 px-2.5 py-1.5 text-xs shadow-md">
                           <div className="font-medium text-ink">{fmtDay(d.start, data.bucket)}</div>
                           <div className="text-slate-600">{d.sent} sent · {d.replies} replies · {d.meetings} meetings</div>
                         </div>

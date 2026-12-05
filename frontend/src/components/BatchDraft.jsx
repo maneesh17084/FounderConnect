@@ -39,9 +39,9 @@ export default function BatchDraft({ founders, onClose, onDone }) {
   const drafted = Object.values(state).filter((s) => s === 'drafted').length
   const kept = Object.values(state).filter((s) => s === 'kept').length
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4" role="dialog" aria-modal="true" aria-labelledby="batch-title">
-      <div className="card max-h-[85vh] w-full max-w-lg overflow-hidden">
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/25 p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="batch-title">
+      <div className="glass-strong max-h-[85vh] w-full max-w-lg overflow-hidden rounded-3xl">
+        <div className="flex items-center justify-between border-b border-slate-900/[.06] px-5 py-4">
           <h2 id="batch-title" className="flex items-center gap-2 font-semibold"><Sparkles className="size-4 text-brand-600" />Draft emails for {founders.length} founder{founders.length !== 1 && 's'}</h2>
           <button onClick={onClose} disabled={running} className="text-slate-400 hover:text-slate-700 disabled:opacity-40" aria-label="Close"><X className="size-5" /></button>
         </div>
@@ -53,10 +53,10 @@ export default function BatchDraft({ founders, onClose, onDone }) {
                 ({status?.llm?.available ? `local AI: ${status.llm.model}` : 'fact-based template'}). Drafts you already have are kept.
                 You review and edit every one before sending.
               </p>
-              <div role="radiogroup" aria-label="Tone" className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
+              <div role="radiogroup" aria-label="Tone" className="inline-flex rounded-full bg-slate-900/[.06] p-1">
                 {TONES.map(([k, label]) => (
                   <button key={k} role="radio" aria-checked={tone === k} onClick={() => setTone(k)}
-                    className={cx('rounded-md px-3 py-1.5 text-sm font-medium', tone === k ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-600')}>{label}</button>
+                    className={cx('rounded-full px-3 py-1.5 text-sm font-medium transition', tone === k ? 'bg-white text-brand-700 shadow-[0_1px_0_rgb(255_255_255),0_2px_8px_-2px_rgb(15_31_29/.2)]' : 'text-slate-600')}>{label}</button>
                 ))}
               </div>
             </>
@@ -67,7 +67,7 @@ export default function BatchDraft({ founders, onClose, onDone }) {
                 <span className="font-medium">{running ? 'Your emails are generating…' : 'Done'}</span>
                 <span className="text-slate-500">{done} of {founders.length}</span>
               </div>
-              <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+              <div className="h-2 overflow-hidden rounded-full bg-slate-900/[.05]">
                 <div className="h-full rounded-full bg-brand-600 transition-all" style={{ width: `${(done / founders.length) * 100}%` }} />
               </div>
             </div>
@@ -87,9 +87,9 @@ export default function BatchDraft({ founders, onClose, onDone }) {
               )
             })}
           </ul>
-          {error && <p className="rounded-lg bg-red-50 p-2 text-sm text-red-700">{error}</p>}
+          {error && <p className="rounded-xl bg-red-50 p-2 text-sm text-red-700">{error}</p>}
         </div>
-        <div className="flex items-center justify-end gap-2 border-t border-slate-100 px-5 py-3">
+        <div className="flex items-center justify-end gap-2 border-t border-slate-900/[.06] px-5 py-3">
           {finished ? (
             <>
               <span className="mr-auto text-xs text-slate-500">{drafted} drafted{kept ? `, ${kept} kept` : ''}</span>

@@ -5,13 +5,13 @@ const cx = (...c) => c.filter(Boolean).join(' ')
 export { cx }
 
 export function Button({ variant = 'primary', size = 'md', loading, icon: Icon, className, children, ...props }) {
-  const base = 'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50'
+  const base = 'inline-flex items-center justify-center gap-2 rounded-full font-medium transition active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50'
   const sizes = { sm: 'h-8 px-3 text-xs', md: 'h-10 px-4 text-sm', lg: 'h-12 px-6 text-base' }
   const variants = {
-    primary: 'bg-brand-600 text-white hover:bg-brand-700 shadow-sm',
-    secondary: 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50',
-    ghost: 'text-slate-600 hover:bg-slate-100',
-    danger: 'border border-red-200 bg-white text-red-600 hover:bg-red-50',
+    primary: 'bg-gradient-to-b from-brand-500 to-brand-700 text-white shadow-[inset_0_1px_0_rgb(255_255_255/.35),0_6px_16px_-6px_rgb(11_95_86/.6)] hover:from-brand-600 hover:to-brand-800',
+    secondary: 'glass text-slate-800 hover:bg-white/80',
+    ghost: 'text-slate-600 hover:bg-white/60',
+    danger: 'glass text-red-600 hover:bg-red-50/80',
     dark: 'bg-ink text-white hover:bg-slate-800',
   }
   return (
@@ -27,7 +27,7 @@ export function Card({ className, children, ...props }) {
 }
 
 const BADGE = {
-  slate: 'bg-slate-100 text-slate-700',
+  slate: 'bg-slate-900/[.05] text-slate-700',
   brand: 'bg-brand-50 text-brand-700',
   accent: 'bg-accent-50 text-accent-600',
   green: 'bg-green-50 text-green-700',
@@ -82,7 +82,7 @@ export function ScoreRing({ score, size = 56, stroke = 5, label = true }) {
 export function Bar({ value, className }) {
   const v = value ?? 0
   return (
-    <div className={cx('h-2 w-full overflow-hidden rounded-full bg-slate-100', className)}>
+    <div className={cx('h-2 w-full overflow-hidden rounded-full bg-slate-900/[.05]', className)}>
       <div className={cx('h-full rounded-full transition-all duration-700', scoreColor(v).bg)} style={{ width: `${v}%` }} />
     </div>
   )
@@ -99,8 +99,8 @@ export function Spinner({ label }) {
 
 export function Empty({ icon: Icon, title, children, action }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-      {Icon && <div className="mb-3 rounded-full bg-slate-100 p-3"><Icon className="size-6 text-slate-500" /></div>}
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-900/15 bg-white/60 px-6 py-14 text-center">
+      {Icon && <div className="mb-3 rounded-full bg-slate-900/[.05] p-3"><Icon className="size-6 text-slate-500" /></div>}
       <h3 className="font-semibold text-slate-800">{title}</h3>
       {children && <p className="mt-1 max-w-sm text-sm text-slate-500">{children}</p>}
       {action && <div className="mt-4">{action}</div>}
@@ -111,7 +111,7 @@ export function Empty({ icon: Icon, title, children, action }) {
 export function ErrorBox({ children, onRetry }) {
   if (!children) return null
   return (
-    <div role="alert" className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+    <div role="alert" className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
       <AlertCircle className="mt-0.5 size-4 shrink-0" />
       <div className="flex-1">{children}</div>
       {onRetry && <button className="font-medium underline" onClick={onRetry}>Retry</button>}
@@ -123,7 +123,7 @@ export function Toast({ toast, onClose }) {
   if (!toast) return null
   const ok = toast.kind !== 'error'
   return (
-    <div role="status" className="fixed bottom-6 right-6 z-50 flex max-w-sm items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-lg">
+    <div role="status" className="fixed bottom-6 right-6 z-50 flex max-w-sm items-start gap-3 rounded-2xl border border-slate-900/10 bg-white/60 p-4 shadow-lg">
       {ok ? <CheckCircle2 className="mt-0.5 size-5 text-green-600" /> : <AlertCircle className="mt-0.5 size-5 text-red-600" />}
       <p className="flex-1 text-sm text-slate-700">{toast.message}</p>
       <button onClick={onClose} aria-label="Dismiss" className="text-slate-400 hover:text-slate-600"><X className="size-4" /></button>
@@ -141,7 +141,7 @@ export function TagInput({ value, onChange, placeholder = 'Add…', suggestions 
   const remaining = suggestions.filter((s) => !value.includes(s)).slice(0, 8)
   return (
     <div>
-      <div className="flex min-h-10 flex-wrap items-center gap-1.5 rounded-lg border border-slate-300 bg-white p-1.5 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-100">
+      <div className="flex min-h-10 flex-wrap items-center gap-1.5 rounded-xl border border-slate-900/15 bg-white/60 p-1.5 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-100">
         {value.map((t) => (
           <span key={t} className="inline-flex items-center gap-1 rounded-md bg-brand-50 px-2 py-1 text-xs font-medium text-brand-700">
             {t}
@@ -165,7 +165,7 @@ export function TagInput({ value, onChange, placeholder = 'Add…', suggestions 
       {remaining.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {remaining.map((s) => (
-            <button type="button" key={s} onClick={() => add(s)} className="rounded-md border border-dashed border-slate-300 px-2 py-0.5 text-xs text-slate-500 hover:border-brand-500 hover:text-brand-600">
+            <button type="button" key={s} onClick={() => add(s)} className="rounded-md border border-dashed border-slate-900/15 px-2 py-0.5 text-xs text-slate-500 hover:border-brand-500 hover:text-brand-600">
               + {s}
             </button>
           ))}

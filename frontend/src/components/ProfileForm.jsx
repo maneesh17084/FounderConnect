@@ -35,10 +35,10 @@ function ListEditor({ title, items, onChange, fields, blank, addLabel }) {
           <Plus className="size-3.5" /> {addLabel}
         </button>
       </div>
-      {items.length === 0 && <p className="rounded-lg border border-dashed border-slate-300 p-3 text-xs text-slate-500">None added.</p>}
+      {items.length === 0 && <p className="rounded-xl border border-dashed border-slate-900/15 p-3 text-xs text-slate-500">None added.</p>}
       <div className="space-y-3">
         {items.map((it, i) => (
-          <div key={i} className="relative rounded-lg border border-slate-200 bg-slate-50/50 p-3 pr-10">
+          <div key={i} className="relative rounded-xl border border-slate-900/10 bg-white/30 p-3 pr-10">
             <button type="button" onClick={() => onChange(items.filter((_, j) => j !== i))} aria-label={`Remove ${title} ${i + 1}`}
               className="absolute right-3 top-3 text-slate-400 hover:text-red-600"><Trash2 className="size-4" /></button>
             <div className="grid gap-2 sm:grid-cols-3">
@@ -87,7 +87,7 @@ export default function ProfileForm({ value, onChange }) {
       <ListEditor title="Projects" items={value.projects} onChange={set('projects')} addLabel="Add project"
         blank={() => ({ name: '', description: '' })}
         fields={[['name', 'Project name'], ['description', 'Description (what it does, tech used)', true]]} />
-      <div className="rounded-xl border border-brand-100 bg-brand-50/40 p-4">
+      <div className="rounded-2xl border border-brand-100 bg-brand-50/40 p-4">
         <h3 className="text-sm font-semibold text-slate-800">Personal background</h3>
         <p className="mb-3 text-xs text-slate-500">
           Not on most CVs, but often the best way in. Used as common ground when a founder's source mentions the same place

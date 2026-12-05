@@ -131,7 +131,7 @@ export default function ComposeEmail() {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           {founder.team_outreach?.length > 0 && (
-            <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800" role="status">
+            <div className="flex gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800" role="status">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" />
               <p>
                 You already have outreach with {founder.team_outreach.map((t) => `${t.name} (${t.sent_at ? 'test sent' : 'draft'})`).join(', ')} at {s.name}.
@@ -140,7 +140,7 @@ export default function ComposeEmail() {
             </div>
           )}
           <Card className="p-5">
-            <div className="flex flex-wrap items-center gap-4 border-b border-slate-100 pb-4">
+            <div className="flex flex-wrap items-center gap-4 border-b border-slate-900/[.06] pb-4">
               <Avatar name={founder.name} />
               <div className="flex-1">
                 <div className="font-semibold">{founder.name}</div>
@@ -150,10 +150,10 @@ export default function ComposeEmail() {
             </div>
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <div role="radiogroup" aria-label="Email tone" className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
+              <div role="radiogroup" aria-label="Email tone" className="inline-flex rounded-full bg-slate-900/[.06] p-1">
                 {TONES.map(([k, label]) => (
                   <button key={k} role="radio" aria-checked={tone === k} onClick={() => setTone(k)}
-                    className={cx('rounded-md px-3 py-1.5 text-sm font-medium transition', tone === k ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-600 hover:text-slate-900')}>
+                    className={cx('rounded-full px-3 py-1.5 text-sm font-medium transition', tone === k ? 'bg-white text-brand-700 shadow-[0_1px_0_rgb(255_255_255),0_2px_8px_-2px_rgb(15_31_29/.2)]' : 'text-slate-600 hover:text-slate-900')}>
                     {label}
                   </button>
                 ))}
@@ -162,9 +162,9 @@ export default function ComposeEmail() {
                 <Button size="sm" variant="secondary" icon={RefreshCw} loading={busy === 'generate'} onClick={() => generate(tone)}>
                   {draft?.body ? 'Regenerate' : 'Generate'}
                 </Button>
-                <div className="inline-flex rounded-lg border border-slate-200">
-                  <button onClick={() => setMode('edit')} className={cx('flex items-center gap-1 rounded-l-lg px-3 text-xs font-medium', mode === 'edit' ? 'bg-slate-100' : 'text-slate-500')}><PencilLine className="size-3.5" />Edit</button>
-                  <button onClick={() => setMode('preview')} className={cx('flex items-center gap-1 rounded-r-lg px-3 text-xs font-medium', mode === 'preview' ? 'bg-slate-100' : 'text-slate-500')}><Eye className="size-3.5" />Preview</button>
+                <div className="inline-flex rounded-xl border border-slate-900/10">
+                  <button onClick={() => setMode('edit')} className={cx('flex items-center gap-1 rounded-l-lg px-3 text-xs font-medium', mode === 'edit' ? 'bg-slate-900/[.05]' : 'text-slate-500')}><PencilLine className="size-3.5" />Edit</button>
+                  <button onClick={() => setMode('preview')} className={cx('flex items-center gap-1 rounded-r-lg px-3 text-xs font-medium', mode === 'preview' ? 'bg-slate-900/[.05]' : 'text-slate-500')}><Eye className="size-3.5" />Preview</button>
                 </div>
               </div>
             </div>
@@ -183,16 +183,16 @@ export default function ComposeEmail() {
                 </label>
               </div>
             ) : (
-              <div className="mt-4 rounded-lg border border-slate-200">
-                <div className="space-y-1 border-b border-slate-100 bg-slate-50 px-4 py-3 text-sm">
+              <div className="mt-4 rounded-xl border border-slate-900/10">
+                <div className="space-y-1 border-b border-slate-900/[.06] bg-white/45 px-4 py-3 text-sm">
                   <div><span className="text-slate-500">To: </span>{status?.test_recipient || 'test inbox (not configured)'} <Badge color="amber">test mode</Badge></div>
                   <div className="text-xs text-slate-400">In production this would go to {founder.name} at {s.name}.</div>
                   <div><span className="text-slate-500">Subject: </span><span className="font-medium">[TEST] {subject}</span></div>
                 </div>
                 <div className="whitespace-pre-wrap px-4 py-4 text-sm leading-relaxed">{body}</div>
                 {cv && attachCv && (
-                  <div className="border-t border-slate-100 px-4 py-3">
-                    <span className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs">
+                  <div className="border-t border-slate-900/[.06] px-4 py-3">
+                    <span className="inline-flex items-center gap-2 rounded-md border border-slate-900/10 bg-white/45 px-2.5 py-1.5 text-xs">
                       <Paperclip className="size-3.5 text-slate-500" />{cv.filename}<span className="text-slate-400">{(cv.size / 1024).toFixed(0)} KB</span>
                     </span>
                   </div>
@@ -206,7 +206,7 @@ export default function ComposeEmail() {
             </div>
 
             {(meta.warnings?.length > 0 || placeholders) && (
-              <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+              <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
                 <p className="mb-1 flex items-center gap-1 font-semibold"><AlertTriangle className="size-3.5" />Check before sending</p>
                 <ul className="list-inside list-disc">
                   {placeholders && <li>The email contains a placeholder like [Name].</li>}
@@ -217,7 +217,7 @@ export default function ComposeEmail() {
 
             <div className="mt-3"><ErrorBox>{error}</ErrorBox></div>
 
-            <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+            <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-900/[.06] pt-4">
               <Button variant="secondary" icon={Save} loading={busy === 'save'} disabled={!dirty} onClick={() => save()}>
                 {dirty ? 'Save draft' : 'Saved'}
               </Button>
@@ -245,7 +245,7 @@ export default function ComposeEmail() {
             {status?.test_recipient ? (
               <>
                 <p className="text-sm text-slate-600">Emails go <span className="font-medium">only</span> to your configured test inbox:</p>
-                <p className="mt-2 break-all rounded-lg bg-slate-50 px-3 py-2 font-mono text-sm">{status.test_recipient}</p>
+                <p className="mt-2 break-all rounded-xl bg-white/45 px-3 py-2 font-mono text-sm">{status.test_recipient}</p>
                 <p className="mt-2 text-xs text-slate-500">
                   The backend rejects any other recipient, so real founders are never emailed.
                   {status.smtp?.local && <> Local inbox: <Link to="/outreach?tab=inbox" className="text-brand-600 hover:underline">Outreach → Test inbox</Link>.</>}
@@ -268,7 +268,7 @@ export default function ComposeEmail() {
           {draft?.events?.length > 0 && (
             <Card className="p-5">
               <h2 className="mb-3 flex items-center gap-2 font-semibold"><Mail className="size-4 text-brand-600" />Activity</h2>
-              <ol className="space-y-3 border-l border-slate-200 pl-4">
+              <ol className="space-y-3 border-l border-slate-900/10 pl-4">
                 {[...draft.events].reverse().map((e, i) => (
                   <li key={i} className="relative">
                     <span className={cx('absolute -left-[21px] top-1 size-2.5 rounded-full', e.kind === 'test_sent' ? 'bg-green-500' : e.kind.startsWith('send_') ? 'bg-red-500' : 'bg-slate-300')} />
