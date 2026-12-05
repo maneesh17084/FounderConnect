@@ -25,7 +25,13 @@ export default function FounderCard({ m, onToggleSave, saving }) {
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-1.5">
+      <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
+        <MiniBar label="Career fit" hint="Skills, role, industry, product similarity and your preferences" value={m.career_fit} />
+        <MiniBar label="Personal connection" hint="Shared college, past employer, city or interests" value={m.connection}
+          empty="No shared background found" />
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-1.5">
         <Badge color="brand">{s.industry}</Badge>
         {m.matching_skills.slice(0, 4).map((sk) => <Badge key={sk}>{sk}</Badge>)}
       </div>
@@ -45,5 +51,21 @@ export default function FounderCard({ m, onToggleSave, saving }) {
         </Button>
       </div>
     </article>
+  )
+}
+
+function MiniBar({ label, hint, value, empty }) {
+  const v = value ?? 0
+  return (
+    <div title={hint}>
+      <div className="mb-1 flex justify-between text-slate-500">
+        <span>{label}</span>
+        <span className="font-medium text-slate-700">{v ? `${v}%` : '—'}</span>
+      </div>
+      <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+        <div className={cx('h-full rounded-full', scoreColor(v).bg)} style={{ width: `${v}%` }} />
+      </div>
+      {!v && empty && <div className="mt-1 text-[11px] text-slate-400">{empty}</div>}
+    </div>
   )
 }

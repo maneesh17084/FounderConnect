@@ -89,7 +89,10 @@ company has a catch-all route.
 outbound port 25 is usually blocked and results are unreliable (greylisting, IP reputation), and pinging
 real people's inboxes from an assignment tool is poor etiquette. I also never label a pattern guess as
 "verified": a domain having MX records says nothing about whether `first@domain` exists. The statuses
-used are `published`, `mailbox_verified`, `domain_valid`, `no_mx`, `invalid` and `unchecked`.
+used are `published`, `mailbox_verified`, `domain_valid`, `no_mx`, `invalid` and `unchecked`, and every
+address also carries its source ("pattern inferred" for all 52 today), the method and the date it was checked.
+The MX results are stored with their date in `data/email_checks.json`, so a hosted cold start does not
+need live DNS. "Re-check" on a founder profile always runs a fresh lookup.
 
 **Cost per 1,000 founders** (USD list prices from late 2026, which change often; ₹ at an assumed ~₹88/USD):
 
@@ -166,7 +169,8 @@ data/*.csv ──seed──▶ startups, founders, contacts
 
 - **Modular monolith, not microservices.** One process with clear service modules is easier to run,
   test and explain; any module can be split out later behind the same interface.
-- **SQLite** needs no database server for a single-user local tool. Models are standard SQLAlchemy, so moving to Postgres is a config change.
+- **SQLite locally, PostgreSQL when hosted.** SQLite needs no server. On Vercel, setting `DATABASE_URL` to a
+  free Neon or Supabase database switches to Postgres with no code change; the test suite passes on both.
 - **Matching is computed on request** (52 founders take milliseconds), so ranking is never stale after a profile edit.
 - **Graceful degradation everywhere:** no Ollama → labelled templates; no Docker/Mailpit → built-in SMTP
   catcher; no internet → `--no-dns` seeding. The app always runs end to end.
@@ -196,7 +200,8 @@ of the UI and API (without the LLM) fits free tiers (e.g. a small VM or a free a
 - **Resume parsing is rule-based** (plus optional LLM gap-filling). It handles standard single-column CVs well; scanned PDFs need OCR (not implemented), and multi-column layouts may need manual fixes, which the review step allows.
 - **Profile similarity uses TF-IDF**: fast and dependency-free, but weaker than embeddings. sentence-transformers is supported as an optional install.
 - **Replies are tracked manually**, since real sends are forbidden. Production would read replies via the Gmail API.
-- **Single-user, no auth.** The candidate id lives in localStorage. Authentication and per-user isolation are needed before public hosting.
+- **Anonymous sessions, not accounts.** Each profile is protected by a random session token (only its hash is stored), so another visitor cannot read it by guessing an id. There is no login, so clearing browser storage loses access; real accounts (email magic link or Google sign-in) would come next.
+- **Rate limits are per instance.** Uploads, generation and test sends are limited per IP in memory. On serverless hosting each instance counts separately; production would use Redis.
 - **The LLM path depends on a 3B model.** Its output can be bland or fail validation, in which case the labelled template is used. I chose correctness over flair.
 
 ## Beyond the product (brownie points)

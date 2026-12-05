@@ -1,11 +1,15 @@
+import csv
+import io
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..models import Candidate, Founder, Outreach, OutreachEvent
 from ..schemas import SaveFounderIn, StatusIn
+from ..security import require_candidate, require_outreach, session_token
 from ..serializers import outreach_dict
 from .founders import matches_for
 
@@ -41,7 +45,8 @@ def _score(db: Session, candidate_id: int, founder_id: int) -> int:
 
 
 @router.post("/saved")
-def toggle_saved(body: SaveFounderIn, db: Session = Depends(get_db)):
+def toggle_saved(body: SaveFounderIn, db: Session = Depends(get_db), token: str = Depends(session_token)):
+    require_candidate(db, body.candidate_id, token)
     o = get_or_create(db, body.candidate_id, body.founder_id)
     o.saved = not o.saved
     if not o.match_score:
@@ -52,11 +57,34 @@ def toggle_saved(body: SaveFounderIn, db: Session = Depends(get_db)):
     return outreach_dict(o)
 
 
-@router.get("/outreach/{candidate_id}")
-def list_outreach(candidate_id: int, db: Session = Depends(get_db)):
-    rows = (db.query(Outreach).filter_by(candidate_id=candidate_id)
+def _tracked(db: Session, candidate_id: int) -> list[Outreach]:
+    return (db.query(Outreach).filter_by(candidate_id=candidate_id)
             .filter((Outreach.saved.is_(True)) | (Outreach.status != "saved"))
             .order_by(Outreach.updated_at.desc()).all())
+
+
+@router.get("/outreach/{candidate_id}/export.csv")
+def export_outreach(candidate_id: int, db: Session = Depends(get_db), token: str = Depends(session_token)):
+    """The candidate's outreach records as CSV (opens in Excel / Google Sheets)."""
+    require_candidate(db, candidate_id, token)
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["founder", "role", "startup", "industry", "match_score", "status", "saved", "subject", "body",
+                "tone", "written_by", "test_sent_at", "updated_at", "notes", "founder_source"])
+    for o in _tracked(db, candidate_id):
+        f = o.founder
+        w.writerow([f.name, f.role, f.startup.name, f.startup.industry, o.match_score,
+                    STATUS_LABELS.get(o.status, o.status), "yes" if o.saved else "no", o.subject, o.body, o.tone,
+                    o.generated_by, o.sent_at.isoformat() if o.sent_at else "",
+                    o.updated_at.isoformat() if o.updated_at else "", o.notes, f.source_url])
+    return Response("\ufeff" + buf.getvalue(), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": 'attachment; filename="founderconnect-outreach.csv"'})
+
+
+@router.get("/outreach/{candidate_id}")
+def list_outreach(candidate_id: int, db: Session = Depends(get_db), token: str = Depends(session_token)):
+    require_candidate(db, candidate_id, token)
+    rows = _tracked(db, candidate_id)
     now = datetime.now(timezone.utc)
     out = []
     for o in rows:
@@ -68,10 +96,8 @@ def list_outreach(candidate_id: int, db: Session = Depends(get_db)):
 
 
 @router.patch("/outreach/{oid}/status")
-def set_status(oid: int, body: StatusIn, db: Session = Depends(get_db)):
-    o = db.get(Outreach, oid)
-    if not o:
-        raise HTTPException(404, "Outreach record not found")
+def set_status(oid: int, body: StatusIn, db: Session = Depends(get_db), token: str = Depends(session_token)):
+    o = require_outreach(db, oid, token)
     if body.status == "test_sent" and not o.sent_at:
         raise HTTPException(400, "Use 'Send test email' to mark as sent; status is only set after a real SMTP submission.")
     if body.status in ("replied", "no_response", "follow_up") and not o.sent_at:
@@ -88,20 +114,16 @@ def set_status(oid: int, body: StatusIn, db: Session = Depends(get_db)):
 
 
 @router.delete("/outreach/{oid}")
-def delete_outreach(oid: int, db: Session = Depends(get_db)):
-    o = db.get(Outreach, oid)
-    if not o:
-        raise HTTPException(404, "Outreach record not found")
+def delete_outreach(oid: int, db: Session = Depends(get_db), token: str = Depends(session_token)):
+    o = require_outreach(db, oid, token)
     db.delete(o)
     db.commit()
     return {"ok": True}
 
 
 @router.get("/dashboard/{candidate_id}")
-def dashboard(candidate_id: int, db: Session = Depends(get_db)):
-    cand = db.get(Candidate, candidate_id)
-    if not cand:
-        raise HTTPException(404, "Profile not found")
+def dashboard(candidate_id: int, db: Session = Depends(get_db), token: str = Depends(session_token)):
+    cand = require_candidate(db, candidate_id, token)
     ranked, fdicts = matches_for(db, cand)
     rows = db.query(Outreach).filter_by(candidate_id=candidate_id).all()
     counts = {k: 0 for k in STATUS_LABELS}

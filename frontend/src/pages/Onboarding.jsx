@@ -76,7 +76,7 @@ export default function Onboarding() {
     try {
       const body = cleanProfile(profile)
       const saved = candidateId && candidate ? await api.updateProfile(candidateId, body) : await api.createProfile(body)
-      setCandidateId(saved.id)
+      setCandidateId(saved.id, saved.session_token)
       setCandidate(saved)
       if (saved.preferences) setPrefs(saved.preferences)
       else if (saved.interests?.length) {

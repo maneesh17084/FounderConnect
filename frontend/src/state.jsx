@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
-import { api } from './api'
+import { TOKEN_KEY, api } from './api'
 
 const Ctx = createContext(null)
 const KEY = 'founderconnect.candidateId'
@@ -13,9 +13,12 @@ export function AppProvider({ children }) {
   const [loading, setLoading] = useState(!!candidateId)
   const [toast, setToast] = useState(null)
 
-  const setCandidateId = useCallback((id) => {
+  // setCandidateId(id, token): token is given once, when the profile is created.
+  const setCandidateId = useCallback((id, token) => {
     if (id) localStorage.setItem(KEY, String(id))
     else localStorage.removeItem(KEY)
+    if (token) localStorage.setItem(TOKEN_KEY, token)
+    if (!id) localStorage.removeItem(TOKEN_KEY)
     setCandidateIdState(id)
   }, [])
 

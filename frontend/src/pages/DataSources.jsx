@@ -3,6 +3,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
 import { Badge, Card, ErrorBox, PageHeader, Spinner } from '../components/ui'
+import { useApp } from '../state'
+
+const day = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : 'not recorded')
 
 const STEPS = [
   ['Official domain', 'Taken from the sourced company website in our dataset.'],
@@ -16,6 +19,7 @@ export default function DataSources() {
   const [founders, setFounders] = useState(null)
   const [error, setError] = useState('')
   const [q, setQ] = useState('')
+  const { status } = useApp()
   useEffect(() => { api.founders().then(setFounders).catch((e) => setError(e.message)) }, [])
 
   const startups = useMemo(() => {
@@ -37,6 +41,10 @@ export default function DataSources() {
   return (
     <div>
       <PageHeader title="Data & sources" subtitle="The startup and founder database the tool recommends from, with a public source for every fact." />
+      <p className="-mt-3 mb-6 flex flex-wrap gap-x-6 gap-y-1 text-xs text-slate-500">
+        <span><CheckCircle2 className="mr-1 inline size-3.5 text-green-600" />Sources last verified: <span className="font-medium text-slate-700">{day(status?.data?.sources_checked_at)}</span> (every URL resolves, every founder is named in their source)</span>
+        <span><CheckCircle2 className="mr-1 inline size-3.5 text-green-600" />Mail domains last checked: <span className="font-medium text-slate-700">{day(status?.data?.emails_checked_at)}</span></span>
+      </p>
 
       <div className="mb-6 grid gap-4 md:grid-cols-3">
         <Card className="p-5"><div className="text-sm text-slate-500">Startups</div><div className="text-3xl font-semibold">{new Set(founders.map((f) => f.startup.id)).size}</div><div className="text-xs text-slate-500">Indian startups, hand-picked</div></Card>

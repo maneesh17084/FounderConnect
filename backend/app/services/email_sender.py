@@ -26,7 +26,8 @@ def allowed_recipient() -> str:
     return config.TEST_RECIPIENT
 
 
-def send_test_email(subject: str, body: str, recipient: str | None = None, founder_label: str = "") -> dict:
+def send_test_email(subject: str, body: str, recipient: str | None = None, founder_label: str = "",
+                    candidate_id: int | None = None) -> dict:
     allowed = allowed_recipient()
     if recipient and recipient.strip().lower() != allowed.lower():
         raise SendBlocked(f"Only the configured test inbox ({allowed}) can receive emails in assignment mode.")
@@ -39,6 +40,9 @@ def send_test_email(subject: str, body: str, recipient: str | None = None, found
     msg["To"] = allowed
     msg["Message-ID"] = make_msgid(domain="founderconnect.local")
     msg["X-FounderConnect-Mode"] = "test-send"
+    if candidate_id is not None:
+        # Lets the in-app test inbox show each session only its own messages.
+        msg["X-FounderConnect-Candidate"] = str(candidate_id)
     banner = (f"--- FounderConnect test send. In production this would go to {founder_label}. "
               f"It was delivered only to your test inbox. ---\n\n") if founder_label else ""
     msg.set_content(banner + body)

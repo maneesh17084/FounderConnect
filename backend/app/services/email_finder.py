@@ -86,6 +86,28 @@ def check_syntax(email: str) -> bool:
 
 
 _mx_cache: dict[str, tuple[str, list[str]]] = {}
+_checked_at: dict[str, datetime] = {}   # when each cached domain result was looked up
+
+
+def load_snapshot(path) -> int:
+    """Prime the MX cache from a dated snapshot (data/email_checks.json) so a cold
+    start does not need live DNS. Returns the number of domains loaded."""
+    import json
+
+    try:
+        data = json.loads(open(path, encoding="utf-8").read())
+    except (OSError, ValueError):
+        return 0
+    for domain, r in data.get("domains", {}).items():
+        _mx_cache[domain] = (r["status"], r.get("mx_hosts", []))
+        if r.get("checked_at"):
+            _checked_at[domain] = datetime.fromisoformat(r["checked_at"])
+    return len(data.get("domains", {}))
+
+
+def forget_domain(domain: str) -> None:
+    _mx_cache.pop(domain, None)
+    _checked_at.pop(domain, None)
 
 
 def check_domain(domain: str, timeout: float = 4.0) -> tuple[str, list[str]]:
@@ -106,6 +128,7 @@ def check_domain(domain: str, timeout: float = 4.0) -> tuple[str, list[str]]:
     except (dns.exception.Timeout, dns.resolver.NoNameservers, Exception):
         return ("unchecked", [])  # network problem: don't cache
     _mx_cache[domain] = result
+    _checked_at[domain] = datetime.now(timezone.utc)
     return result
 
 
@@ -146,5 +169,5 @@ def find_email(full_name: str, domain: str, dns_checks: bool = True) -> dict:
         "status": status,
         "mx_hosts": hosts,
         "notes": notes,
-        "checked_at": datetime.now(timezone.utc) if status != "unchecked" else None,
+        "checked_at": (_checked_at.get(domain) or datetime.now(timezone.utc)) if status != "unchecked" else None,
     }

@@ -25,6 +25,7 @@ class Candidate(Base):
     interests = Column(JSON, default=list)      # ["AI", ...]
     links = Column(JSON, default=list)          # ["https://github.com/..."]
     summary = Column(Text, default="")          # free-text "about me" answer
+    session_hash = Column(String(64), default="", index=True)  # sha256 of the anonymous session token
     created_at = Column(DateTime(timezone=True), default=utcnow)
     updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 

@@ -214,6 +214,11 @@ export default function FounderProfile() {
                 <p className="font-mono text-sm">{f.contact.best_guess}</p>
               </div>
             )}
+            <dl className="mt-3 space-y-1 text-xs">
+              {f.contact.source_label && <div className="flex gap-2"><dt className="w-16 shrink-0 text-slate-400">Source</dt><dd className="text-slate-700">{f.contact.source_label}</dd></div>}
+              {f.contact.method && <div className="flex gap-2"><dt className="w-16 shrink-0 text-slate-400">Method</dt><dd className="text-slate-700">{f.contact.method}</dd></div>}
+              <div className="flex gap-2"><dt className="w-16 shrink-0 text-slate-400">Checked</dt><dd className="text-slate-700">{f.contact.checked_at ? new Date(f.contact.checked_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : 'not yet'}</dd></div>
+            </dl>
             {f.contact.mx_hosts.length > 0 && (
               <p className="mt-2 text-xs text-slate-500">Mail servers: <span className="font-mono">{f.contact.mx_hosts.slice(0, 2).join(', ')}</span></p>
             )}

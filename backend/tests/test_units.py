@@ -73,3 +73,31 @@ def test_validators():
     assert PLACEHOLDER_RE.search("Hi [Founder Name],")
     assert not PLACEHOLDER_RE.search("Hi Vivek,")
     assert JOB_CLAIM_RE.search("I saw your job opening on LinkedIn")
+
+
+def test_rate_limiter():
+    import pytest
+    from fastapi import HTTPException
+
+    from app.ratelimit import check
+
+    for _ in range(3):
+        check("unit", "1.2.3.4", 3, 60)
+    with pytest.raises(HTTPException) as e:
+        check("unit", "1.2.3.4", 3, 60)
+    assert e.value.status_code == 429
+    check("unit", "5.6.7.8", 3, 60)  # other clients are unaffected
+
+
+def test_mx_snapshot_is_used(tmp_path):
+    import json
+
+    from app.services import email_finder
+
+    snap = tmp_path / "snap.json"
+    snap.write_text(json.dumps({"domains": {"example-startup.in": {
+        "status": "domain_valid", "mx_hosts": ["aspmx.l.google.com"], "checked_at": "2026-12-01T10:00:00+00:00"}}}))
+    assert email_finder.load_snapshot(snap) == 1
+    r = email_finder.find_email("Asha Rao", "example-startup.in", dns_checks=True)
+    assert r["status"] == "domain_valid" and r["checked_at"].isoformat().startswith("2026-12-01")
+    email_finder.forget_domain("example-startup.in")

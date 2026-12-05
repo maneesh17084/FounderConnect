@@ -1,5 +1,7 @@
-import { ArrowRight, FileText, MailCheck, Search, ShieldCheck, Sparkles, Target } from 'lucide-react'
+import { ArrowRight, FileText, MailCheck, PlayCircle, Search, ShieldCheck, Sparkles, Target } from 'lucide-react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { api } from '../api'
 import { Logo } from '../components/Layout'
 import { Button } from '../components/ui'
 import { useApp } from '../state'
@@ -17,9 +19,27 @@ const POINTS = [
 ]
 
 export default function Landing() {
-  const { candidateId, status } = useApp()
+  const { candidateId, setCandidateId, setCandidate, status, notify } = useApp()
   const nav = useNavigate()
+  const [demoBusy, setDemoBusy] = useState(false)
   const start = () => nav(candidateId ? '/dashboard' : '/onboarding')
+
+  // One click: a fresh session for the fictional sample candidate (bundled sample CV,
+  // parsed by the same pipeline as a real upload), straight to the ranked founders.
+  const demo = async () => {
+    if (candidateId && !window.confirm('Start the demo as the sample candidate? You will switch away from your current profile on this device.')) return
+    setDemoBusy(true)
+    try {
+      const c = await api.startDemo()
+      setCandidateId(c.id, c.session_token)
+      setCandidate(c)
+      nav('/discover')
+    } catch (e) {
+      notify(e.message, 'error')
+    } finally {
+      setDemoBusy(false)
+    }
+  }
   return (
     <div className="min-h-full bg-white">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
@@ -45,13 +65,19 @@ export default function Landing() {
             and send each one a short, honest, personal email.
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
-            <Button size="lg" onClick={start}>Find my matches <ArrowRight className="size-4" /></Button>
-            <a href="#how"><Button size="lg" variant="secondary">How it works</Button></a>
+            <Button size="lg" onClick={start}>{candidateId ? 'Open my dashboard' : 'Upload my CV'} <ArrowRight className="size-4" /></Button>
+            <Button size="lg" variant="secondary" icon={PlayCircle} loading={demoBusy} onClick={demo}>Try the demo</Button>
           </div>
+          <p className="mt-3 text-xs text-slate-500">The demo uses a fictional sample CV. No sign-up, no API keys.</p>
           {status?.data && (
-            <p className="mt-6 text-sm text-slate-500">
-              {status.data.founders} founders across {status.data.startups} Indian startups, each with a public source
-            </p>
+            <div className="mx-auto mt-10 grid max-w-lg grid-cols-3 gap-4">
+              {[[status.data.startups, 'Indian startups'], [status.data.founders, 'founders, all sourced'], ['₹0', 'API cost']].map(([v, l]) => (
+                <div key={l} className="rounded-xl border border-slate-200 bg-white px-3 py-4">
+                  <div className="text-2xl font-semibold text-ink">{v}</div>
+                  <div className="text-xs text-slate-500">{l}</div>
+                </div>
+              ))}
+            </div>
           )}
         </div>
       </section>

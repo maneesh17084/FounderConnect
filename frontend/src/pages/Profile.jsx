@@ -41,8 +41,13 @@ export default function Profile() {
     }
   }
 
-  const startOver = () => {
-    if (!window.confirm('Start a new profile? Your current profile and outreach stay in the database but you will begin from a fresh upload.')) return
+  const startOver = async () => {
+    if (!window.confirm('Delete this profile, its drafts and its outreach history, and start again from a new upload?')) return
+    try {
+      await api.deleteProfile(candidateId)
+    } catch (e) {
+      if (e.status !== 404) return notify(e.message, 'error')
+    }
     setCandidateId(null)
     setCandidate(null)
     nav('/onboarding')

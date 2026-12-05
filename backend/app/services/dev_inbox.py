@@ -75,12 +75,17 @@ def state() -> str:
     return "running" if _controller is not None else "external"
 
 
-def list_messages(limit: int = 50) -> list[dict]:
+def list_messages(candidate_id: int | None = None, limit: int = 50) -> list[dict]:
+    """Newest first. With candidate_id, only messages sent from that candidate's session."""
     if not INBOX_DIR.exists():
         return []
     out = []
-    for path in sorted(INBOX_DIR.glob("*.eml"), reverse=True)[:limit]:
+    for path in sorted(INBOX_DIR.glob("*.eml"), reverse=True):
+        if len(out) >= limit:
+            break
         msg = email.message_from_bytes(path.read_bytes(), policy=policy.default)
+        if candidate_id is not None and str(msg["X-FounderConnect-Candidate"] or "").strip() != str(candidate_id):
+            continue
         body = msg.get_body(preferencelist=("plain",))
         out.append({
             "id": path.stem, "subject": " ".join(str(msg["Subject"] or "").split()), "from": str(msg["From"] or ""),

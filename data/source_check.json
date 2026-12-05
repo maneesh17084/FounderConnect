@@ -1,0 +1,8 @@
+{
+  "checked_at": "2026-12-05T14:23:18+00:00",
+  "method": "MediaWiki API: every source URL resolves and each founder's surname appears in the cited page",
+  "sources": 22,
+  "founders": 52,
+  "passed": true,
+  "problems": []
+}

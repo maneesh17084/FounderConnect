@@ -1,4 +1,4 @@
-import { Clock, Inbox, RefreshCw, Send, Trash2 } from 'lucide-react'
+import { Clock, Columns3, Download, Inbox, RefreshCw, Rows3, Search, Send, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../api'
@@ -16,6 +16,8 @@ function Pipeline() {
   const [rows, setRows] = useState(null)
   const [error, setError] = useState('')
   const [filter, setFilter] = useState('')
+  const [q, setQ] = useState('')
+  const [view, setView] = useState('table')
   const load = () => api.outreach(candidateId).then(setRows).catch((e) => setError(e.message))
   useEffect(() => { load() }, [candidateId]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -47,7 +49,21 @@ function Pipeline() {
     )
 
   const counts = Object.fromEntries(ORDER.map((s) => [s, rows.filter((r) => r.status === s).length]))
-  const shown = filter ? rows.filter((r) => r.status === filter) : rows
+  const needle = q.trim().toLowerCase()
+  const shown = rows.filter((r) => (!filter || r.status === filter) && (!needle ||
+    `${r.founder.name} ${r.founder.startup.name} ${r.subject} ${r.notes}`.toLowerCase().includes(needle)))
+  const statusSelect = (o, cls = '') => (
+    <>
+      <label className="sr-only" htmlFor={`st-${view}-${o.id}`}>Status</label>
+      <select id={`st-${view}-${o.id}`} value={o.status} onChange={(e) => change(o, e.target.value)}
+        className={cx('rounded-md border border-slate-200 bg-white px-2 py-1 text-xs', cls)}>
+        {(o.sent_at ? AFTER_SEND : BEFORE_SEND).map((s) => (
+          <option key={s} value={s}>{STATUS[s].label}</option>
+        ))}
+      </select>
+    </>
+  )
+  const exportCsv = () => api.exportOutreach(candidateId).catch((e) => notify(e.message, 'error'))
   return (
     <div>
       <div className="mb-4 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-7">
@@ -59,7 +75,47 @@ function Pipeline() {
           </button>
         ))}
       </div>
-      <Card className="overflow-x-auto">
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <label className="relative min-w-56 flex-1 sm:max-w-xs">
+          <span className="sr-only">Search outreach</span>
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+          <input className="input pl-9" placeholder="Search founder, company, subject, notes" value={q} onChange={(e) => setQ(e.target.value)} />
+        </label>
+        <div className="flex-1" />
+        <div className="inline-flex rounded-lg border border-slate-200 bg-white" role="group" aria-label="View">
+          <button onClick={() => setView('table')} aria-pressed={view === 'table'} className={cx('flex items-center gap-1 rounded-l-lg px-3 py-2 text-xs font-medium', view === 'table' ? 'bg-slate-100' : 'text-slate-500')}><Rows3 className="size-3.5" />Table</button>
+          <button onClick={() => setView('board')} aria-pressed={view === 'board'} className={cx('flex items-center gap-1 rounded-r-lg px-3 py-2 text-xs font-medium', view === 'board' ? 'bg-slate-100' : 'text-slate-500')}><Columns3 className="size-3.5" />Board</button>
+        </div>
+        <Button variant="secondary" size="sm" icon={Download} onClick={exportCsv}>Export CSV</Button>
+      </div>
+      {shown.length === 0 && <p className="py-10 text-center text-sm text-slate-500">No outreach matches your search.</p>}
+      {view === 'board' && shown.length > 0 && (
+        <div className="flex gap-3 overflow-x-auto pb-2">
+          {ORDER.filter((st) => !filter || st === filter).map((st) => {
+            const col = shown.filter((r) => r.status === st)
+            return (
+              <div key={st} className="w-52 shrink-0 rounded-xl bg-slate-100/70 p-2">
+                <div className="mb-2 flex items-center justify-between px-1 text-xs font-semibold text-slate-600">
+                  {STATUS[st].label}<span className="rounded-full bg-white px-2 text-slate-500">{col.length}</span>
+                </div>
+                <div className="space-y-2">
+                  {col.map((o) => (
+                    <div key={o.id} className="card p-3">
+                      <Link to={`/compose/${o.founder_id}`} className="block">
+                        <div className="text-sm font-medium hover:text-brand-700">{o.founder.name}</div>
+                        <div className="text-xs text-slate-500">{o.founder.startup.name} · {o.match_score}%</div>
+                      </Link>
+                      {o.follow_up_due && <div className="mt-1"><Badge color="violet"><Clock className="size-3" />Follow-up due</Badge></div>}
+                      <div className="mt-2">{statusSelect(o, 'w-full')}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+      {view === 'table' && shown.length > 0 && <Card className="overflow-x-auto">
         <table className="w-full min-w-[720px] text-sm">
           <thead className="border-b border-slate-200 bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
             <tr>
@@ -91,13 +147,7 @@ function Pipeline() {
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2">
-                    <label className="sr-only" htmlFor={`st-${o.id}`}>Status</label>
-                    <select id={`st-${o.id}`} value={o.status} onChange={(e) => change(o, e.target.value)}
-                      className="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs">
-                      {(o.sent_at ? AFTER_SEND : BEFORE_SEND).map((s) => (
-                        <option key={s} value={s}>{STATUS[s].label}</option>
-                      ))}
-                    </select>
+                    {statusSelect(o)}
                     {o.follow_up_due && <Badge color="violet"><Clock className="size-3" />Follow-up due</Badge>}
                   </div>
                 </td>
@@ -109,7 +159,7 @@ function Pipeline() {
             ))}
           </tbody>
         </table>
-      </Card>
+      </Card>}
       <p className="mt-3 text-xs text-slate-500">
         "Test sent" is set only after the SMTP server accepts the message. Replies are tracked manually here since the assignment forbids emailing real founders; in production this would read the inbox (IMAP or Gmail API).
       </p>

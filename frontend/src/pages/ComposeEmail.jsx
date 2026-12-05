@@ -126,6 +126,15 @@ export default function ComposeEmail() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
+          {founder.team_outreach?.length > 0 && (
+            <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800" role="status">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+              <p>
+                You already have outreach with {founder.team_outreach.map((t) => `${t.name} (${t.sent_at ? 'test sent' : 'draft'})`).join(', ')} at {s.name}.
+                {' '}Co-founders often compare notes, so one well-chosen email per company is usually better than several.
+              </p>
+            </div>
+          )}
           <Card className="p-5">
             <div className="flex flex-wrap items-center gap-4 border-b border-slate-100 pb-4">
               <Avatar name={founder.name} />
@@ -181,7 +190,7 @@ export default function ComposeEmail() {
             )}
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-              <span className={cx(words > 160 || words < 50 ? 'text-amber-600' : '')}>{words} words {words > 160 ? '· consider trimming' : words < 50 && words ? '· a bit short' : '· good length'}</span>
+              <span className={cx(words > 160 || words < 50 ? 'text-amber-600' : '')}>{words ? `${words} words ${words > 160 ? '· consider trimming' : words < 50 ? '· a bit short' : '· good length'}` : ''}</span>
               <span>{draft?.generated_by ? (fromAI ? <Badge color="violet"><Sparkles className="size-3" />Written by {draft.generated_by.replace('ollama:', '')}</Badge> : <Badge>Template from verified facts (AI offline)</Badge>) : null}</span>
             </div>
 

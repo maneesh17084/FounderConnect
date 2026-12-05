@@ -8,6 +8,12 @@ from app.services.email_writer import validate_email
 from .conftest import SAMPLES
 
 
+def _login(client, r):
+    """Use the session token returned at profile creation for the following requests."""
+    client.headers["X-Session-Token"] = r.json()["session_token"]
+    return r.json()["id"]
+
+
 def _profile(client):
     pdf = (SAMPLES / "sample_resume_aarav.pdf").read_bytes()
     r = client.post("/api/profile/upload", files={"file": ("cv.pdf", pdf, "application/pdf")})
@@ -16,7 +22,7 @@ def _profile(client):
     parsed.pop("_meta")
     r = client.post("/api/profile", json=parsed)
     assert r.status_code == 200, r.text
-    cid = r.json()["id"]
+    cid = _login(client, r)
     r = client.put(f"/api/profile/{cid}/preferences", json={
         "preferred_role": "Full-Stack Developer", "industries": ["AI / ML", "Developer Tools"],
         "locations": ["Anywhere in India"], "work_mode": "Hybrid", "stages": [], "goal": "internship"})
@@ -32,7 +38,7 @@ def test_upload_validation(client):
 
 def test_seeded_data(client):
     s = client.get("/api/system/status").json()
-    assert s["data"] == {"startups": 22, "founders": 52}
+    assert (s["data"]["startups"], s["data"]["founders"]) == (22, 52)
     founders = client.get("/api/founders").json()
     assert all(f["source_url"].startswith("https://") for f in founders)
 
@@ -136,7 +142,7 @@ def test_template_emails_valid_for_every_founder(client):
 def test_manual_profile_without_resume(client):
     r = client.post("/api/profile", json={"name": "Manual User", "skills": ["golang", "kafka"],
                                           "education": [{"degree": "B.E.", "institution": "PES University"}]})
-    cid = r.json()["id"]
+    cid = _login(client, r)
     assert r.json()["skills"] == ["Go", "Kafka"]
     client.put(f"/api/profile/{cid}/preferences", json={"preferred_role": "Backend Engineer"})
     res = client.get(f"/api/matches/{cid}").json()["results"]
@@ -145,3 +151,62 @@ def test_manual_profile_without_resume(client):
     # generating with no projects/interests still works
     g = client.post("/api/emails/generate", json={"candidate_id": cid, "founder_id": res[0]["founder_id"], "tone": "concise"})
     assert g.status_code == 200 and g.json()["body"].startswith("Hi ")
+
+
+def test_session_isolation(client):
+    """A profile, its matches, drafts and test emails are visible only with its own session token."""
+    cid = _profile(client)
+    mine = dict(client.headers)
+    fid = client.get(f"/api/matches/{cid}").json()["results"][0]["founder_id"]
+    oid = client.post("/api/emails/generate", json={"candidate_id": cid, "founder_id": fid}).json()["id"]
+    assert client.post(f"/api/emails/{oid}/test-send", json={}).status_code == 200
+
+    other = client.post("/api/profile", json={"name": "Someone Else"})
+    other_token = other.json()["session_token"]
+    assert "session_hash" not in other.json()
+    for token in (other_token, "", "forged-token"):
+        h = {"X-Session-Token": token}
+        assert client.get(f"/api/profile/{cid}", headers=h).status_code == 404
+        assert client.get(f"/api/matches/{cid}", headers=h).status_code == 404
+        assert client.get(f"/api/outreach/{cid}", headers=h).status_code == 404
+        assert client.get(f"/api/emails/{oid}", headers=h).status_code == 404
+        assert client.put(f"/api/emails/{oid}", headers=h, json={"subject": "x", "body": "y"}).status_code == 404
+        assert client.post(f"/api/emails/{oid}/test-send", headers=h, json={}).status_code == 404
+        assert client.delete(f"/api/outreach/{oid}", headers=h).status_code == 404
+        assert client.get(f"/api/founders/{fid}?candidate_id={cid}", headers=h).status_code == 404
+    # The other session's test inbox does not contain our message
+    for _ in range(20):
+        if client.get("/api/dev/inbox", headers=mine).json():
+            break
+        time.sleep(0.1)
+    assert client.get("/api/dev/inbox", headers=mine).json()
+    assert client.get("/api/dev/inbox", headers={"X-Session-Token": other_token}).json() == []
+    assert client.get("/api/dev/inbox", headers={"X-Session-Token": ""}).status_code == 404
+
+
+def test_demo_filters_export_and_team_warning(client):
+    r = client.post("/api/demo")
+    assert r.status_code == 200, r.text
+    cid = _login(client, r)
+    assert r.json()["name"] == "Aarav Sharma" and r.json()["preferences"]["goal"] == "internship"
+
+    res = client.get(f"/api/matches/{cid}").json()["results"]
+    assert all(0 <= x["career_fit"] <= 100 and 0 <= x["connection"] <= 100 for x in res)
+    shared = client.get(f"/api/matches/{cid}?shared_only=true").json()["results"]
+    assert shared and all(x["shared_background"] for x in shared)
+    stage = res[0]["founder"]["startup"]["stage"]
+    assert all(x["founder"]["startup"]["stage"] == stage
+               for x in client.get(f"/api/matches/{cid}", params={"stage": stage}).json()["results"])
+
+    # Writing to one co-founder flags the others at the same startup
+    meesho = [x for x in res if x["founder"]["startup"]["name"] == "Meesho"]
+    a, b = meesho[0]["founder_id"], meesho[1]["founder_id"]
+    client.post("/api/emails/generate", json={"candidate_id": cid, "founder_id": a})
+    team = client.get(f"/api/founders/{b}?candidate_id={cid}").json()["team_outreach"]
+    assert [t["founder_id"] for t in team] == [a]
+
+    csv_text = client.get(f"/api/outreach/{cid}/export.csv").text
+    assert csv_text.lstrip("﻿").startswith("founder,role,startup") and "Meesho" in csv_text
+
+    assert client.delete(f"/api/profile/{cid}").json() == {"ok": True}
+    assert client.get(f"/api/profile/{cid}").status_code == 404

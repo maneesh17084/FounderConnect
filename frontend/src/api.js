@@ -1,6 +1,14 @@
 // Tiny fetch wrapper. In dev, Vite proxies /api to the FastAPI server;
 // in production the API serves the built frontend from the same origin.
 const BASE = import.meta.env.VITE_API_URL || ''
+export const TOKEN_KEY = 'founderconnect.session'
+
+// Anonymous session token returned when the profile was created. The backend
+// only serves a profile, its drafts and its outreach to requests carrying it.
+const authHeaders = () => {
+  const t = localStorage.getItem(TOKEN_KEY)
+  return t ? { 'X-Session-Token': t } : {}
+}
 
 export class ApiError extends Error {
   constructor(message, status) {
@@ -14,7 +22,7 @@ async function request(path, { method = 'GET', body, form } = {}) {
   try {
     res = await fetch(`${BASE}/api${path}`, {
       method,
-      headers: form ? undefined : body ? { 'Content-Type': 'application/json' } : undefined,
+      headers: { ...authHeaders(), ...(!form && body ? { 'Content-Type': 'application/json' } : {}) },
       body: form || (body ? JSON.stringify(body) : undefined),
     })
   } catch {
@@ -45,6 +53,8 @@ export const api = {
     return request('/profile/upload', { method: 'POST', form })
   },
   createProfile: (p) => request('/profile', { method: 'POST', body: p }),
+  startDemo: () => request('/demo', { method: 'POST' }),
+  deleteProfile: (id) => request(`/profile/${id}`, { method: 'DELETE' }),
   getProfile: (id) => request(`/profile/${id}`),
   updateProfile: (id, p) => request(`/profile/${id}`, { method: 'PUT', body: p }),
   savePreferences: (id, p) => request(`/profile/${id}/preferences`, { method: 'PUT', body: p }),
@@ -63,4 +73,12 @@ export const api = {
   deleteOutreach: (oid) => request(`/outreach/${oid}`, { method: 'DELETE' }),
   dashboard: (cid) => request(`/dashboard/${cid}`),
   devInbox: () => request('/dev/inbox'),
+  exportOutreach: async (cid) => {
+    const res = await fetch(`${BASE}/api/outreach/${cid}/export.csv`, { headers: authHeaders() })
+    if (!res.ok) throw new ApiError('Export failed', res.status)
+    const url = URL.createObjectURL(await res.blob())
+    const a = Object.assign(document.createElement('a'), { href: url, download: 'founderconnect-outreach.csv' })
+    a.click()
+    URL.revokeObjectURL(url)
+  },
 }

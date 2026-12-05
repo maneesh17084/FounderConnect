@@ -6,11 +6,18 @@ from backend/, or automatically on first API start when the DB is empty.
 """
 import argparse
 import csv
+import json
+from datetime import datetime, timezone
+
+from sqlalchemy import inspect, text
 
 from . import config
 from .database import Base, SessionLocal, engine
 from .models import Contact, Founder, Startup
+from .services import email_finder
 from .services.email_finder import find_email
+
+SNAPSHOT = config.DATA_DIR / "email_checks.json"
 
 
 def _split(v: str) -> list[str]:
@@ -26,7 +33,9 @@ def seed(reset: bool = False, dns_checks: bool | None = None, verbose: bool = Tr
     dns_checks = config.EMAIL_DNS_CHECKS if dns_checks is None else dns_checks
     if reset:
         Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
+    create_schema()
+    if dns_checks and config.EMAIL_DNS_SNAPSHOT:
+        email_finder.load_snapshot(SNAPSHOT)
     db = SessionLocal()
     try:
         for row in load_csv("startups.csv"):
@@ -66,8 +75,33 @@ def seed(reset: bool = False, dns_checks: bool | None = None, verbose: bool = Tr
         db.close()
 
 
-def ensure_seeded():
+def create_schema():
+    """create_all plus the one additive migration this project has needed so far."""
     Base.metadata.create_all(bind=engine)
+    cols = {c["name"] for c in inspect(engine).get_columns("candidates")}
+    if "session_hash" not in cols:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE candidates ADD COLUMN session_hash VARCHAR(64) DEFAULT ''"))
+
+
+def write_snapshot() -> dict:
+    """Run live MX lookups for every startup domain and store them, dated, in data/email_checks.json."""
+    domains = sorted({r["domain"] for r in load_csv("startups.csv") if r["domain"]})
+    out = {}
+    for d in domains:
+        email_finder.forget_domain(d)
+        status, hosts = email_finder.check_domain(d)
+        out[d] = {"status": status, "mx_hosts": hosts, "provider": email_finder.mail_provider(hosts),
+                  "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    snap = {"checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "method": "DNS MX lookup (dnspython); no SMTP probing", "domains": out}
+    SNAPSHOT.write_text(json.dumps(snap, indent=2) + "\n", encoding="utf-8")
+    print(f"Wrote {SNAPSHOT.name}: {sum(1 for r in out.values() if r['status'] == 'domain_valid')}/{len(out)} domains accept mail")
+    return snap
+
+
+def ensure_seeded():
+    create_schema()
     db = SessionLocal()
     try:
         empty = db.query(Startup).count() == 0
@@ -81,5 +115,9 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Seed the FounderConnect database from data/*.csv")
     ap.add_argument("--reset", action="store_true", help="drop all tables first (deletes candidates and outreach!)")
     ap.add_argument("--no-dns", action="store_true", help="skip MX lookups (offline mode)")
+    ap.add_argument("--snapshot", action="store_true",
+                    help="run live MX lookups and refresh data/email_checks.json, then seed from it")
     a = ap.parse_args()
+    if a.snapshot:
+        write_snapshot()
     seed(reset=a.reset, dns_checks=not a.no_dns)

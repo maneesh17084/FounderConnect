@@ -38,7 +38,8 @@ pip install -r requirements.txt
 uvicorn app.main:app --port 8000
 ```
 On first start the API creates `founderconnect.db`, loads `data/*.csv` and runs the
-email-finding pipeline (DNS MX lookups, about 5 seconds). API docs: http://localhost:8000/docs
+email-finding pipeline, using the dated MX snapshot in `data/email_checks.json` (refresh it with
+`python -m app.seed --snapshot`). API docs: http://localhost:8000/docs
 
 **Frontend** (terminal 2):
 ```bash
@@ -50,7 +51,8 @@ npm run dev                      # http://localhost:5173
 **Single-process alternative:** run `npm run build` in `frontend/` once. The backend then serves
 the built UI itself at http://localhost:8000.
 
-To try it, upload [`data/sample_resumes/sample_resume_aarav.pdf`](data/sample_resumes) (a fictional candidate).
+To try it, click **Try the demo** on the landing page (one click, uses the fictional sample CV), or upload
+[`data/sample_resumes/sample_resume_aarav.pdf`](data/sample_resumes) yourself.
 
 ### Test sending (never to real founders)
 The backend sends **only** to `TEST_RECIPIENT`. Any other recipient is rejected server-side with
@@ -97,10 +99,12 @@ vercel --prod
 
 What changes on Vercel (the app detects the `VERCEL` environment variable itself):
 - **Database:** SQLite lives in `/tmp`, so it is per-instance and resets when the instance goes idle.
-  The 22 startups and 52 founders are re-seeded on every cold start (DNS MX checks, a few seconds), and
-  the sidebar warns users that their profile may reset. For persistent data, create a free Postgres
-  database (for example Neon) and set `DATABASE_URL` in *Project → Settings → Environment Variables*.
-  The driver (`psycopg`) is already in `requirements.txt`.
+  The 22 startups and 52 founders are re-seeded on every cold start from the CSVs and the MX snapshot
+  (no live DNS, under a second), and the sidebar warns users that their profile may reset.
+  **For persistent data (recommended):** create a free Postgres database (Neon or Supabase), copy its
+  connection string and set it as `DATABASE_URL` in *Project → Settings → Environment Variables*, then
+  redeploy. Tables are created and seeded automatically. The driver (`psycopg`) is already in
+  `requirements.txt`, and the whole test suite passes against PostgreSQL as well as SQLite.
 - **Test sends:** there is no SMTP server, so the default is `SMTP_MODE=capture`. "Sent" emails are
   stored and shown under **Outreach → Test inbox**, addressed to `test-inbox@founderconnect.local`.
   Nothing is emailed. To deliver to your own inbox, set the Gmail variables (`SMTP_HOST=smtp.gmail.com`,
@@ -112,7 +116,7 @@ What changes on Vercel (the app detects the `VERCEL` environment variable itself
 ## Tests
 ```bash
 cd backend
-pytest -q                        # 15 tests: parser, skills, matching, email rules, full API flow
+pytest -q                        # 19 tests: parser, skills, matching, email rules, sessions, full API flow
 python ../scripts/check_sources.py   # verifies every source URL and that each founder is named in it
 ```
 The flow test uploads the sample CV and walks the whole flow: preferences, ranking, re-ranking after
@@ -124,7 +128,9 @@ test send that is received by the SMTP catcher, then status tracking and dashboa
 backend/app/
   main.py               FastAPI app, startup seeding, local inbox, serves built UI
   models.py             SQLAlchemy: Candidate, Preference, Startup, Founder, Contact, Outreach, OutreachEvent
-  seed.py               CSV -> DB + email-finding pipeline     (python -m app.seed [--reset] [--no-dns])
+  seed.py               CSV -> DB + email-finding pipeline     (python -m app.seed [--reset] [--no-dns] [--snapshot])
+  security.py           anonymous session tokens: each profile is readable only by its own browser
+  ratelimit.py          per-IP limits on uploads, generation and test sends
   routes/               profiles, founders + matches, emails, outreach + dashboard
   services/
     resume_parser.py    PyMuPDF / python-docx -> rule-based sections -> optional LLM gap-fill
@@ -146,6 +152,7 @@ scripts/                check_sources.py, make_sample_resume.py
 `GET /api/matches/{candidate_id}?q=&industry=&location=&min_score=` · `GET /api/founders/{id}?candidate_id=` ·
 `POST /api/saved` · `POST /api/emails/generate` · `PUT /api/emails/{id}` · `POST /api/emails/{id}/test-send` ·
 `GET /api/outreach/{candidate_id}` · `PATCH /api/outreach/{id}/status` · `GET /api/dashboard/{candidate_id}` ·
+`GET /api/outreach/{candidate_id}/export.csv` · `POST /api/demo` · `DELETE /api/profile/{id}` ·
 `GET /api/system/status` · `GET /api/dev/inbox`
 
 ## Privacy and safety
@@ -153,4 +160,9 @@ scripts/                check_sources.py, make_sample_resume.py
 - `.env`, the database and the local inbox are git-ignored. No secrets live in the repo.
 - Uploads are limited to 5 MB and checked by extension and magic bytes (PDF `%PDF`, DOCX `PK`).
 - "Test sent" status is set only after the SMTP server accepts the message, and cannot be set by hand.
-- Single-user local app: there is no authentication. Add auth and per-user isolation before hosting it publicly.
+- **Anonymous sessions instead of accounts.** Creating a profile returns a random token once (only its
+  SHA-256 hash is stored). Every profile, match, draft, outreach and test-inbox request must carry it in
+  `X-Session-Token`; a missing or wrong token gets the same 404 as a profile that does not exist.
+  Clearing the browser's storage loses access, and **My profile → Start over** deletes the profile and its history.
+- **Rate limits per IP:** 10 CV uploads/min, 30 generations/min, 5 test sends/min (30/hour), 20 new profiles/hour.
+  The counters are in memory, so on Vercel each function instance counts separately.

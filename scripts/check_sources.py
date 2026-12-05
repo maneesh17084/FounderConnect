@@ -7,8 +7,10 @@ Wikipedia sources are read through the official MediaWiki API (allowed by its
 terms; we send a descriptive User-Agent and pause between requests).
 """
 import csv
+import json
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
@@ -50,6 +52,12 @@ def main() -> int:
                     problems.append(f"{f['name']}: surname not found in {f['source_url']}")
     print(f"\n{len(startups)} startups, {len(founders)} founders, {len(cache)} distinct sources")
     print("\n".join(problems) if problems else "Every founder is named in their cited source.")
+    ok = not problems and all(cache.values())
+    (DATA / "source_check.json").write_text(json.dumps({
+        "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "method": "MediaWiki API: every source URL resolves and each founder's surname appears in the cited page",
+        "sources": len(cache), "founders": len(founders), "passed": ok, "problems": problems,
+    }, indent=2) + "\n", encoding="utf-8")
     return 1 if problems or not all(cache.values()) else 0
 
 

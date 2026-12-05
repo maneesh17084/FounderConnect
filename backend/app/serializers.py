@@ -14,6 +14,14 @@ def startup_dict(s: Startup) -> dict:
     }
 
 
+EMAIL_SOURCE_LABELS = {
+    "pattern": "Pattern inferred (not a confirmed address)",
+    "published": "Publicly sourced",
+    "provider": "From a verification provider",
+}
+EMAIL_METHOD = "Name patterns, RFC syntax check, live DNS MX lookup (no SMTP probing)"
+
+
 def contact_dict(c: Contact | None) -> dict:
     if not c:
         return {"status": "unchecked", "status_label": STATUSES["unchecked"], "best_guess": "", "candidates": [],
@@ -21,6 +29,7 @@ def contact_dict(c: Contact | None) -> dict:
     return {
         "status": c.status, "status_label": STATUSES.get(c.status, c.status), "best_guess": c.best_guess,
         "candidates": c.candidates or [], "email_source": c.email_source, "domain": c.domain,
+        "source_label": EMAIL_SOURCE_LABELS.get(c.email_source, c.email_source), "method": EMAIL_METHOD,
         "mx_hosts": c.mx_hosts or [], "notes": c.notes, "checked_at": c.checked_at.isoformat() if c.checked_at else None,
     }
 

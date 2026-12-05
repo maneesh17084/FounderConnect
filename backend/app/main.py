@@ -1,6 +1,8 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+import json
+
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -9,6 +11,7 @@ from . import config
 from .database import SessionLocal
 from .models import Founder, Startup
 from .routes import emails, founders, outreach, profiles
+from .security import candidate_for_token, session_token
 from .seed import ensure_seeded
 from .services import dev_inbox, llm, textsim
 
@@ -52,14 +55,29 @@ def system_status():
         "hosting": "vercel" if config.ON_VERCEL else "local",
         # SQLite in /tmp on Vercel lives only as long as one function instance.
         "storage": "ephemeral" if config.ON_VERCEL and config.DATABASE_URL.startswith("sqlite") else "persistent",
-        "data": counts,
+        "data": {**counts,
+                 "sources_checked_at": _read_json("source_check.json").get("checked_at"),
+                 "emails_checked_at": _read_json("email_checks.json").get("checked_at")},
     }
 
 
 @app.get("/api/dev/inbox")
-def dev_inbox_messages():
-    """Messages caught by the built-in local SMTP catcher (empty when using external SMTP)."""
-    return dev_inbox.list_messages()
+def dev_inbox_messages(token: str = Depends(session_token)):
+    """Test emails sent from this session, as caught by the built-in SMTP catcher or
+    stored in capture mode (empty when an external SMTP server is used)."""
+    db = SessionLocal()
+    try:
+        cand = candidate_for_token(db, token)
+    finally:
+        db.close()
+    return dev_inbox.list_messages(candidate_id=cand.id)
+
+
+def _read_json(name: str) -> dict:
+    try:
+        return json.loads((config.DATA_DIR / name).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
 
 
 # Serve the built frontend (npm run build) from the same process, so a single

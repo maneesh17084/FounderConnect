@@ -253,9 +253,19 @@ def rank_founders(candidate: dict, prefs: dict, founders: list[dict]) -> list[di
                 total += v * w
                 avail += w
         score = round(total / avail) if avail else 0
+        # Two sub-scores the UI shows side by side: how well the candidate fits the
+        # company's work (everything except common ground), and how strong the
+        # personal connection is (shared college, employer, city, interests).
+        fit_t = fit_w = 0.0
+        for k, w in WEIGHTS.items():
+            if k != "common" and comps.get(k) is not None:
+                fit_t += comps[k] * w
+                fit_w += w
         results.append({
             "founder_id": f["id"],
             "match_score": int(score),
+            "career_fit": round(fit_t / fit_w) if fit_w else 0,
+            "connection": round(comps["common"] or 0),
             "components": {k: (None if v is None else round(float(v))) for k, v in comps.items()},
             "evidence": round(avail / sum(WEIGHTS.values()) * 100),
             "matching_skills": exact,

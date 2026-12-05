@@ -67,6 +67,12 @@ TEST_RECIPIENT = os.getenv("TEST_RECIPIENT", "").strip() or (
 
 # Email-finding: DNS MX checks during seeding (set to false when offline).
 EMAIL_DNS_CHECKS = _bool("EMAIL_DNS_CHECKS", True)
+# Seed from data/email_checks.json (a dated snapshot of the MX lookups) instead of
+# doing live DNS on every cold start. "Re-check" in the UI always runs live.
+EMAIL_DNS_SNAPSHOT = _bool("EMAIL_DNS_SNAPSHOT", True)
+
+# Per-IP request limits on uploads, email generation and test sends.
+RATE_LIMITS = _bool("RATE_LIMITS", True)
 
 # 4 MB: Vercel rejects request bodies over 4.5 MB, and a CV is far smaller.
 MAX_UPLOAD_BYTES = 4 * 1024 * 1024
