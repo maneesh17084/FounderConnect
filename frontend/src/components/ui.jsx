@@ -43,8 +43,9 @@ export const STATUS = {
   saved: { label: 'Saved', color: 'slate' },
   draft: { label: 'Draft', color: 'amber' },
   test_sent: { label: 'Test sent', color: 'blue' },
-  replied: { label: 'Replied', color: 'green' },
   follow_up: { label: 'Follow up', color: 'violet' },
+  replied: { label: 'Replied', color: 'green' },
+  meeting: { label: 'Meeting booked', color: 'green' },
   no_response: { label: 'No response', color: 'slate' },
   closed: { label: 'Closed', color: 'slate' },
 }

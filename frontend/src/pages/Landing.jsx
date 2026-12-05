@@ -2,6 +2,7 @@ import { ArrowRight, FileText, MailCheck, PlayCircle, Search, ShieldCheck, Spark
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../api'
+import { DemoVideoModal, DemoVideoThumb } from '../components/DemoVideo'
 import { Logo } from '../components/Layout'
 import { Button } from '../components/ui'
 import { useApp } from '../state'
@@ -22,6 +23,7 @@ export default function Landing() {
   const { candidateId, setCandidateId, setCandidate, status, notify } = useApp()
   const nav = useNavigate()
   const [demoBusy, setDemoBusy] = useState(false)
+  const [video, setVideo] = useState(false)
   const start = () => nav(candidateId ? '/dashboard' : '/onboarding')
 
   // One click: a fresh session for the fictional sample candidate (bundled sample CV,
@@ -45,7 +47,7 @@ export default function Landing() {
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
         <Logo />
         <nav className="flex items-center gap-2">
-          <a href="#how" className="hidden px-3 text-sm text-slate-600 hover:text-slate-900 sm:block">How it works</a>
+          <button onClick={() => setVideo(true)} className="hidden px-3 text-sm text-slate-600 hover:text-slate-900 sm:block">How it works</button>
           <Link to="/data" className="hidden px-3 text-sm text-slate-600 hover:text-slate-900 sm:block">Our data</Link>
           <Button size="sm" onClick={start}>{candidateId ? 'Open dashboard' : 'Get started'}</Button>
         </nav>
@@ -68,7 +70,10 @@ export default function Landing() {
             <Button size="lg" onClick={start}>{candidateId ? 'Open my dashboard' : 'Upload my CV'} <ArrowRight className="size-4" /></Button>
             <Button size="lg" variant="secondary" icon={PlayCircle} loading={demoBusy} onClick={demo}>Try the demo</Button>
           </div>
-          <p className="mt-3 text-xs text-slate-500">The demo uses a fictional sample CV. No sign-up, no API keys.</p>
+          <button onClick={() => setVideo(true)} className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:text-brand-800">
+            <PlayCircle className="size-4" /> Watch how it works (2 min)
+          </button>
+          <p className="mt-2 text-xs text-slate-500">The demo uses a fictional sample CV. No sign-up, no API keys.</p>
           {status?.data && (
             <div className="mx-auto mt-10 grid max-w-lg grid-cols-3 gap-4">
               {[[status.data.startups, 'Indian startups'], [status.data.founders, 'founders, all sourced'], ['₹0', 'API cost']].map(([v, l]) => (
@@ -84,6 +89,7 @@ export default function Landing() {
 
       <section id="how" className="mx-auto max-w-6xl px-6 py-16">
         <h2 className="text-center text-sm font-semibold uppercase tracking-wider text-brand-600">How it works</h2>
+        <div className="mx-auto mt-8 max-w-4xl"><DemoVideoThumb onOpen={() => setVideo(true)} /></div>
         <div className="mt-8 grid gap-6 md:grid-cols-3">
           {STEPS.map((s, i) => (
             <div key={s.title} className="card p-6">
@@ -111,6 +117,8 @@ export default function Landing() {
           ))}
         </div>
       </section>
+
+      <DemoVideoModal open={video} onClose={() => setVideo(false)} />
 
       <footer className="border-t border-slate-200">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6 text-xs text-slate-500">

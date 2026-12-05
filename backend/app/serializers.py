@@ -52,6 +52,7 @@ def candidate_dict(c: Candidate) -> dict:
         "headline": c.headline, "education": c.education or [], "experience": c.experience or [],
         "projects": c.projects or [], "skills": c.skills or [], "interests": c.interests or [],
         "links": c.links or [], "summary": c.summary or "",
+        "hometown": c.hometown or "", "high_school": c.high_school or "", "activities": c.activities or [],
         "resume": {"filename": c.resume_filename, "size": c.resume_size or 0,
                    "uploaded_at": c.resume_uploaded_at.isoformat() if c.resume_uploaded_at else None}
         if c.resume_filename else None,
@@ -70,8 +71,13 @@ def outreach_dict(o: Outreach, include_events: bool = True) -> dict:
         "created_at": o.created_at.isoformat() if o.created_at else None,
         "updated_at": o.updated_at.isoformat() if o.updated_at else None,
         "sent_at": o.sent_at.isoformat() if o.sent_at else None,
+        "replied_at": o.replied_at.isoformat() if o.replied_at else None,
+        "meeting_at": o.meeting_at.isoformat() if o.meeting_at else None,
         "founder": founder_dict(o.founder, with_contact=False) if o.founder else None,
     }
+    d["messages"] = [{"kind": m.kind, "subject": m.subject, "body": m.body, "tone": m.tone,
+                      "generated_by": m.generated_by, "sent_at": m.sent_at.isoformat() if m.sent_at else None,
+                      "updated_at": m.updated_at.isoformat() if m.updated_at else None} for m in o.messages]
     if include_events:
         d["events"] = [{"kind": e.kind, "detail": e.detail, "created_at": e.created_at.isoformat()} for e in o.events]
     return d

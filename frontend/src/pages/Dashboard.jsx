@@ -2,6 +2,7 @@ import { ArrowRight, Bookmark, FileEdit, MailCheck, MessageSquareReply, Users } 
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
+import Analytics from '../components/Analytics'
 import { Avatar, Button, Card, Empty, ErrorBox, PageHeader, ScoreRing, Spinner, StatusBadge } from '../components/ui'
 import { useApp } from '../state'
 
@@ -42,8 +43,10 @@ export default function Dashboard() {
         <Stat icon={Bookmark} label="Saved founders" value={data.saved} to="/outreach" />
         <Stat icon={FileEdit} label="Email drafts" value={data.drafts} to="/outreach" />
         <Stat icon={MailCheck} label="Test emails sent" value={data.sent} to="/outreach" />
-        <Stat icon={MessageSquareReply} label="Replies" value={data.replied} hint={data.reply_rate != null ? `${data.reply_rate}% reply rate` : 'tracked manually'} to="/outreach" />
+        <Stat icon={MessageSquareReply} label="Replies" value={data.replied} hint={[data.reply_rate != null ? `${data.reply_rate}% reply rate` : 'tracked manually', data.by_status?.meeting ? `${data.by_status.meeting} meeting${data.by_status.meeting > 1 ? 's' : ''} booked` : ''].filter(Boolean).join(' · ')} to="/outreach" />
       </div>
+
+      <Analytics />
 
       <div className="mt-8 grid gap-6 lg:grid-cols-5">
         <Card className="lg:col-span-3">

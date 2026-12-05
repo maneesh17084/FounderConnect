@@ -56,6 +56,7 @@ def build_facts(candidate: dict, founder: dict, match: dict | None, goal: str = 
             "experience": f'{exp[0]["title"]} at {exp[0]["company"]}' if exp and exp[0].get("company") else (exp[0]["title"] if exp else ""),
             "goal": goal,
             "preferred_role": preferred_role,
+            "activities": [a for a in candidate.get("activities", []) if a][:2],
         },
         "founder": {
             "name": founder["name"],
@@ -152,6 +153,9 @@ def template_email(facts: dict, tone: str = "professional") -> dict:
         me.append(f"Most of my work is in {skills}.")
     if c["experience"] and tone == "professional":
         me.append(f"Before that I worked as {_article(c['experience'])} {c['experience']}.")
+    if c.get("activities") and tone == "friendly":
+        acts = [a[0].lower() + a[1:] if a[:2] != a[:2].upper() else a for a in c["activities"]]
+        me.append(f"Outside work I spend a lot of time on {_join(acts)}.")
     me = " ".join(x for x in me if x)
     ask = _ask_phrase(c["goal"], c["preferred_role"], co["name"])
     cta = {"professional": "Would you be open to a short 15-minute conversation in the coming weeks?",
@@ -184,13 +188,13 @@ Rules:
 Return JSON: {"subject": "...", "body": "..."}"""
 
 
-def validate_email(draft: dict, facts: dict) -> list[str]:
+def validate_email(draft: dict, facts: dict, min_words: int = 50, max_words: int = 180) -> list[str]:
     problems = []
     subject, body = (draft.get("subject") or "").strip(), (draft.get("body") or "").strip()
     if not subject or not body:
         return ["missing subject or body"]
     words = len(body.split())
-    if words < 50 or words > 180:
+    if words < min_words or words > max_words:
         problems.append(f"length {words} words")
     if PLACEHOLDER_RE.search(subject + " " + body):
         problems.append("contains a placeholder")
@@ -234,3 +238,57 @@ def generate(candidate: dict, founder: dict, match: dict | None, tone: str = "pr
     if llm_note:
         warnings = [llm_note] + warnings
     return {**draft, "generated_by": "template", "warnings": warnings, "personalization": personalization, "facts": facts}
+
+
+# --- Later emails in the thread -------------------------------------------------------
+# Deterministic templates from the same fact sheet (like the "outreach, follow-up and
+# thank-you templates" in Mapped). They never invent what was said in a reply or a call.
+
+def _sign(tone: str, name: str) -> str:
+    return {"professional": "Best regards", "friendly": "Thanks again", "concise": "Best"}[tone] + f",\n{name}"
+
+
+def follow_up_email(facts: dict, first_subject: str, tone: str = "professional") -> dict:
+    c, f, co = facts["candidate"], facts["founder"], facts["company"]
+    tone = tone if tone in TONES else "professional"
+    role = (c["preferred_role"] or "engineering").strip()
+    topic = {"full-time": f"a {role} role", "advice": f"your advice on {role} work"}.get(c["goal"], f"a {role} internship")
+    me = _study_line(c)
+    if c["project"]:
+        me = (me + " " if me else "") + f"The project I mentioned, {c['project']['name']}, is the closest thing to what {co['name']} does."
+    ask = {"professional": "If this isn't a good time, a pointer to the right person on your team would be just as helpful.",
+           "friendly": "Totally understand if now isn't a good time. Even a pointer to the right person on the team would mean a lot.",
+           "concise": "Happy to talk to whoever on the team is best placed."}[tone]
+    paragraphs = [
+        f"Hi {f['first_name']},",
+        f"I wanted to follow up on my earlier note about {topic} at {co['name']}. I know your inbox is busy, so I'll keep this short.",
+        me,
+        f"I'd still love 15 minutes to learn how I could help. {ask}",
+        _sign(tone, c["name"]),
+    ]
+    subject = first_subject if first_subject.lower().startswith("re:") else f"Re: {first_subject}"
+    return {"subject": subject[:120], "body": "\n\n".join(p for p in paragraphs if p.strip())}
+
+
+def thank_you_email(facts: dict, tone: str = "professional") -> dict:
+    c, f, co = facts["candidate"], facts["founder"], facts["company"]
+    tone = tone if tone in TONES else "professional"
+    opener = {"professional": "Thank you for taking the time to speak with me.",
+              "friendly": "Thanks so much for making time to chat with me.",
+              "concise": "Thank you for your time today."}[tone]
+    paragraphs = [
+        f"Hi {f['first_name']},",
+        f"{opener} I really enjoyed hearing more about {_company_hook(facts)}.",
+        f"The conversation made me even more excited about {co['name']}, and I'd love to stay in touch as the team grows."
+        + (" If it helps, I'm happy to share more about my work or put together a short sample." if tone != "concise" else ""),
+        "Please let me know if there's anything else I can send your way.",
+        _sign(tone, c["name"]),
+    ]
+    return {"subject": f"Thank you, {f['first_name']}", "body": "\n\n".join(p for p in paragraphs if p.strip())}
+
+
+def generate_message(kind: str, candidate: dict, founder: dict, match: dict | None, first_subject: str,
+                     tone: str = "professional", goal: str = "internship", preferred_role: str = "") -> dict:
+    facts = build_facts(candidate, founder, match, goal, preferred_role)
+    draft = follow_up_email(facts, first_subject, tone) if kind == "follow_up" else thank_you_email(facts, tone)
+    return {**draft, "generated_by": "template", "warnings": validate_email(draft, facts, min_words=40, max_words=150)}

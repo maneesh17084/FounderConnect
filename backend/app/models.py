@@ -25,6 +25,9 @@ class Candidate(Base):
     interests = Column(JSON, default=list)      # ["AI", ...]
     links = Column(JSON, default=list)          # ["https://github.com/..."]
     summary = Column(Text, default="")          # free-text "about me" answer
+    hometown = Column(String, default="")       # where they grew up (personal common ground)
+    high_school = Column(String, default="")
+    activities = Column(JSON, default=list)     # what they spend real time on outside work
     session_hash = Column(String(64), default="", index=True)  # sha256 of the anonymous session token
     # The CV file itself, kept only so it can be attached to test emails. Stored in the
     # database (works on Vercel/Postgres, no file storage needed), deferred so the
@@ -110,7 +113,7 @@ class Outreach(Base):
     id = Column(Integer, primary_key=True)
     candidate_id = Column(Integer, ForeignKey("candidates.id", ondelete="CASCADE"), nullable=False)
     founder_id = Column(Integer, ForeignKey("founders.id"), nullable=False)
-    status = Column(String, default="saved")   # saved|draft|test_sent|replied|follow_up|no_response|closed
+    status = Column(String, default="saved")   # saved|draft|test_sent|follow_up|replied|meeting|no_response|closed
     saved = Column(Boolean, default=True)
     match_score = Column(Integer, default=0)
     subject = Column(String, default="")
@@ -122,9 +125,30 @@ class Outreach(Base):
     created_at = Column(DateTime(timezone=True), default=utcnow)
     updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
     sent_at = Column(DateTime(timezone=True))
+    replied_at = Column(DateTime(timezone=True))   # first time marked Replied (for analytics)
+    meeting_at = Column(DateTime(timezone=True))   # first time marked Meeting booked
     founder = relationship("Founder")
     events = relationship("OutreachEvent", back_populates="outreach", cascade="all, delete-orphan",
                           order_by="OutreachEvent.created_at")
+    messages = relationship("OutreachMessage", back_populates="outreach", cascade="all, delete-orphan",
+                            order_by="OutreachMessage.created_at")
+
+
+class OutreachMessage(Base):
+    """Later emails in the same thread: a follow-up after no reply, a thank-you after a chat."""
+    __tablename__ = "outreach_messages"
+    __table_args__ = (UniqueConstraint("outreach_id", "kind", name="uq_outreach_kind"),)
+    id = Column(Integer, primary_key=True)
+    outreach_id = Column(Integer, ForeignKey("outreach.id", ondelete="CASCADE"), nullable=False)
+    kind = Column(String, nullable=False)      # follow_up | thank_you
+    subject = Column(String, default="")
+    body = Column(Text, default="")
+    tone = Column(String, default="professional")
+    generated_by = Column(String, default="template")
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+    updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+    sent_at = Column(DateTime(timezone=True))
+    outreach = relationship("Outreach", back_populates="messages")
 
 
 class OutreachEvent(Base):

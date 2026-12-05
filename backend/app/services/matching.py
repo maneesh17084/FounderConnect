@@ -81,7 +81,7 @@ def _norm(s: str) -> str:
 
 def candidate_text(c: dict) -> str:
     parts = [c.get("headline", ""), c.get("summary", "")]
-    parts += c.get("skills", []) + c.get("interests", [])
+    parts += c.get("skills", []) + c.get("interests", []) + c.get("activities", [])
     parts += [f'{p.get("name", "")} {p.get("description", "")}' for p in c.get("projects", [])]
     parts += [f'{e.get("title", "")} {e.get("company", "")} {e.get("summary", "")}' for e in c.get("experience", [])]
     return " ".join(str(p) for p in parts)
@@ -142,12 +142,32 @@ def score_common(c: dict, f: dict):
         reasons.append(f"You have worked at {f['startup']['name']} before")
         points += 30
         strong += 1
+    # Personal background (Mapped-style): only counted when the founder's sourced record
+    # actually mentions it. The current sources never state hometowns or schools, so these
+    # mostly fall through to the startup-city check below; nothing is guessed.
+    f_text = f"{f.get('background', '')} {f.get('education', '')}".lower()
+    school = (c.get("high_school") or "").strip()
+    if school and len(school) > 3 and school.lower() in f_text:
+        reasons.append(f"You both went to {school}")
+        email.append(f"we both went to {school}, which made me want to write to you directly")
+        points += 50
+        strong += 1
+    home = (c.get("hometown") or "").strip()
+    if home and re.search(r"(?<![a-z])" + re.escape(home.lower()) + r"(?![a-z])", f_text):
+        reasons.append(f"{f['name'].split()[0]}'s background mentions {home}, where you grew up")
+        email.append(f"I grew up in {home} too")
+        points += 30
+        strong += 1
     city = (c.get("location") or "").lower()
     if city and city in f["startup"]["location"].lower():
         reasons.append(f"Same city: {c['location']}")
         email.append(f"I'm also based in {c['location']}")
         points += 20
-    interests = " ".join(c.get("interests", [])).lower()
+    elif home and home.lower() in f["startup"]["location"].lower():
+        reasons.append(f"{f['startup']['name']} is based in {home}, where you grew up")
+        email.append(f"I grew up in {home}, so it's great to see {f['startup']['name']} building there")
+        points += 15
+    interests = " ".join(c.get("interests", []) + c.get("activities", [])).lower()
     tag_hits = [t for t in f["startup"]["tags"] if t.lower() in interests or
                 any(w in interests for w in t.lower().split() if len(w) > 4)]
     if not tag_hits and f["startup"]["industry"].lower() in interests:

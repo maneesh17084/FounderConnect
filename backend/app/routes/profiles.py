@@ -20,6 +20,9 @@ from ..services.skills import normalize_skills
 router = APIRouter(prefix="/api", tags=["profile"])
 
 DEMO_RESUME = config.DATA_DIR / "sample_resumes" / "sample_resume_aarav.pdf"
+# The answers a demo user would give to the personal questions (the CV doesn't contain them).
+DEMO_PERSONAL = {"hometown": "Chennai", "high_school": "Kendriya Vidyalaya IIT Chennai",
+                 "activities": ["Chess", "Open-source contributions", "Long-distance running"]}
 DEMO_PREFERENCES = {
     "preferred_role": "Full-Stack Developer", "industries": ["AI / ML", "Developer Tools", "FinTech"],
     "locations": ["Bengaluru"], "work_mode": "Hybrid", "stages": [], "goal": "internship",
@@ -132,6 +135,7 @@ def start_demo(db: Session = Depends(get_db)):
     except (OSError, ResumeError) as e:
         raise HTTPException(500, f"Sample CV unavailable: {e}")
     parsed.pop("_meta", None)
+    parsed.update(DEMO_PERSONAL)
     return _create(db, CandidateIn(**parsed), prefs=DEMO_PREFERENCES, cv=(DEMO_RESUME.name, data))
 
 

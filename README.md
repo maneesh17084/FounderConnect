@@ -12,12 +12,17 @@ The approach and trade-offs are in [METHODOLOGY.md](METHODOLOGY.md).
 
 | Flow step | Where |
 |---|---|
-| Add your background (PDF/DOCX upload or manual entry, editable review) | `/onboarding` |
-| Find the right people (ranked, explained, filterable) | `/discover` |
+| Add your background (PDF/DOCX upload or manual entry, editable review, plus hometown, school and activities) | `/onboarding` |
+| Find the right people (ranked, explained, filterable, sortable by personal connection; batch-draft emails) | `/discover` |
 | Profile view (founder + company + sources + match breakdown + email-finding result) | `/founders/:id` |
-| Review and send (tone, edit, preview, test send to your own inbox only) | `/compose/:founderId` |
-| Track outreach (pipeline, statuses, activity log, local test inbox) | `/outreach` |
+| Review and send (tone, edit, preview, CV attached, test send to your own inbox only; follow-up and thank-you emails) | `/compose/:founderId` |
+| Track outreach (table or board, statuses up to Meeting booked, activity log, CSV export, local test inbox) | `/outreach` |
+| Analytics (sends, replies, meetings over 7/30/90 days or all time) | `/dashboard` |
 | Dataset and email-finding results, public | `/data` |
+
+**How it works video:** the landing page's *How it works* links play a two-minute walkthrough
+(`frontend/public/demo/founderconnect-demo.mp4`) recorded from the real app with
+`scripts/record_demo.py` (Playwright, captions and cursor overlaid, then encoded to H.264 with ffmpeg).
 
 ## Quick start
 
@@ -116,7 +121,7 @@ What changes on Vercel (the app detects the `VERCEL` environment variable itself
 ## Tests
 ```bash
 cd backend
-pytest -q                        # 21 tests: parser, skills, matching, email rules, sessions, CV attachment, full API flow
+pytest -q                        # 23 tests: parser, skills, matching, email rules, sessions, CV, follow-ups, analytics, full API flow
 python ../scripts/check_sources.py   # verifies every source URL and that each founder is named in it
 ```
 The flow test uploads the sample CV and walks the whole flow: preferences, ranking, re-ranking after
@@ -144,7 +149,7 @@ backend/app/
 frontend/src/           React + Vite + Tailwind; pages/ and components/
 data/startups.csv       22 Indian startups (sourced, with selection reason)
 data/founders.csv       52 founders (every fact from the cited source)
-scripts/                check_sources.py, make_sample_resume.py
+scripts/                check_sources.py, make_sample_resume.py, record_demo.py (re-records the How-it-works video)
 ```
 
 ## Main API endpoints

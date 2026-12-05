@@ -1,6 +1,7 @@
-import { Search, SlidersHorizontal, UserX } from 'lucide-react'
+import { Search, SlidersHorizontal, Sparkles, UserX } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../api'
+import BatchDraft from '../components/BatchDraft'
 import FounderCard from '../components/FounderCard'
 import { INDUSTRIES } from '../components/PreferencesForm'
 import { Button, Empty, ErrorBox, PageHeader, Spinner } from '../components/ui'
@@ -27,13 +28,15 @@ export default function Discover() {
   const [savedOnly, setSavedOnly] = useState(false)
   const [stage, setStage] = useState('')
   const [sharedOnly, setSharedOnly] = useState(false)
+  const [sort, setSort] = useState('match')
+  const [batch, setBatch] = useState(null)
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(null)
   const dq = useDebounced(q)
 
   const params = useMemo(() => ({ q: dq, industry, location, stage, min_score: minScore || '', saved_only: savedOnly || '',
-    shared_only: sharedOnly || '' }), [dq, industry, location, stage, minScore, savedOnly, sharedOnly])
+    shared_only: sharedOnly || '', sort }), [dq, industry, location, stage, minScore, savedOnly, sharedOnly, sort])
 
   const load = () => {
     setError('')
@@ -59,7 +62,17 @@ export default function Discover() {
 
   return (
     <div>
-      <PageHeader title="Discover founders" subtitle={`Personalised recommendations based on your profile · ranked with ${status?.semantic_method || 'hybrid scoring'}`} />
+      <PageHeader title="Discover founders" subtitle={`Personalised recommendations based on your profile · ranked with ${status?.semantic_method || 'hybrid scoring'}`}
+        actions={data?.results?.length > 0 && (
+          <Button icon={Sparkles} onClick={() => {
+            const saved = data.results.filter((r) => r.outreach?.saved)
+            const pick = (saved.length ? saved : data.results.slice(0, 5)).slice(0, 20)
+            setBatch(pick.map((r) => ({ id: r.founder_id, name: r.founder.name, startup: r.founder.startup.name })))
+          }}>
+            {data.results.some((r) => r.outreach?.saved) ? `Draft emails for saved (${Math.min(20, data.results.filter((r) => r.outreach?.saved).length)})` : 'Draft emails for top 5'}
+          </Button>
+        )} />
+      {batch && <BatchDraft founders={batch} onClose={() => { setBatch(null); load() }} />}
 
       <div className="card mb-6 p-4">
         <div className="grid gap-3 md:grid-cols-12">
@@ -113,7 +126,13 @@ export default function Discover() {
           {data && (
             <span className="flex items-center gap-2 text-slate-500">
               <SlidersHorizontal className="size-4" />
-              {data.count} of {data.total} founders · sorted by relevance
+              {data.count} of {data.total} founders · sorted by
+              <label className="sr-only" htmlFor="sort">Sort</label>
+              <select id="sort" value={sort} onChange={(e) => setSort(e.target.value)} className="rounded-md border border-slate-200 bg-white px-2 py-1 text-sm text-slate-700">
+                <option value="match">best overall match</option>
+                <option value="connection">personal connection</option>
+                <option value="fit">career fit</option>
+              </select>
               {filtered && <button className="font-medium text-brand-600" onClick={reset}>Clear filters</button>}
             </span>
           )}

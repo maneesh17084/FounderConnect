@@ -78,16 +78,22 @@ def seed(reset: bool = False, dns_checks: bool | None = None, verbose: bool = Tr
 def create_schema():
     """create_all plus the additive column migrations added after the first release."""
     Base.metadata.create_all(bind=engine)
-    blob = "BYTEA" if engine.dialect.name == "postgresql" else "BLOB"
-    stamp = "TIMESTAMP WITH TIME ZONE" if engine.dialect.name == "postgresql" else "DATETIME"
-    added = {"session_hash": "VARCHAR(64) DEFAULT ''", "resume_filename": "VARCHAR DEFAULT ''",
-             "resume_mime": "VARCHAR DEFAULT ''", "resume_size": "INTEGER DEFAULT 0",
-             "resume_uploaded_at": stamp, "resume_data": blob}
-    cols = {c["name"] for c in inspect(engine).get_columns("candidates")}
+    pg = engine.dialect.name == "postgresql"
+    blob, stamp, js = ("BYTEA", "TIMESTAMP WITH TIME ZONE", "JSON") if pg else ("BLOB", "DATETIME", "JSON")
+    added = {
+        "candidates": {"session_hash": "VARCHAR(64) DEFAULT ''", "resume_filename": "VARCHAR DEFAULT ''",
+                       "resume_mime": "VARCHAR DEFAULT ''", "resume_size": "INTEGER DEFAULT 0",
+                       "resume_uploaded_at": stamp, "resume_data": blob, "hometown": "VARCHAR DEFAULT ''",
+                       "high_school": "VARCHAR DEFAULT ''", "activities": js},
+        "outreach": {"replied_at": stamp, "meeting_at": stamp},
+    }
+    insp = inspect(engine)
     with engine.begin() as conn:
-        for name, ddl in added.items():
-            if name not in cols:
-                conn.execute(text(f"ALTER TABLE candidates ADD COLUMN {name} {ddl}"))
+        for table, columns in added.items():
+            have = {c["name"] for c in insp.get_columns(table)}
+            for name, ddl in columns.items():
+                if name not in have:
+                    conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}"))
 
 
 def write_snapshot() -> dict:

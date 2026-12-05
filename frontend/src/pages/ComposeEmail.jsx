@@ -3,12 +3,14 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../api'
 import { Avatar, Badge, Button, Card, ErrorBox, ScoreRing, Spinner, StatusBadge, cx } from '../components/ui'
+import ThreadMessages from '../components/ThreadMessages'
 import { useApp } from '../state'
 
 const TONES = [['professional', 'Professional'], ['friendly', 'Friendly'], ['concise', 'Concise']]
 const EVENT_LABEL = {
   saved: 'Saved', unsaved: 'Unsaved', draft_created: 'Draft generated', draft_regenerated: 'Draft regenerated', draft_edited: 'Draft edited',
   test_sent: 'Test email sent', send_failed: 'Send failed', send_blocked: 'Send blocked', status_changed: 'Status changed',
+  follow_up_drafted: 'Follow-up written', follow_up_sent: 'Follow-up sent', thank_you_drafted: 'Thank-you written', thank_you_sent: 'Thank-you sent',
 }
 
 export default function ComposeEmail() {
@@ -234,6 +236,7 @@ export default function ComposeEmail() {
               </Button>
             </div>
           </Card>
+          <ThreadMessages draft={draft} tone={tone} onChange={(o) => setDraft((d) => ({ ...d, ...o }))} />
         </div>
 
         <div className="space-y-4">

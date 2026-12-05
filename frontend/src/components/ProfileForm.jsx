@@ -10,7 +10,10 @@ export const emptyProfile = () => ({
   name: '', email: '', phone: '', location: '', headline: '', summary: '',
   education: [{ degree: '', institution: '', year: '' }],
   experience: [], projects: [], skills: [], interests: [], links: [],
+  hometown: '', high_school: '', activities: [],
 })
+export const ACTIVITY_SUGGESTIONS = ['Chess', 'Cricket', 'Football', 'Running', 'Music', 'Hackathons', 'Open-source contributions',
+  'Debate', 'Volunteering', 'Photography', 'Writing', 'Quizzing']
 
 function Field({ label, children, className }) {
   return (
@@ -84,6 +87,21 @@ export default function ProfileForm({ value, onChange }) {
       <ListEditor title="Projects" items={value.projects} onChange={set('projects')} addLabel="Add project"
         blank={() => ({ name: '', description: '' })}
         fields={[['name', 'Project name'], ['description', 'Description (what it does, tech used)', true]]} />
+      <div className="rounded-xl border border-brand-100 bg-brand-50/40 p-4">
+        <h3 className="text-sm font-semibold text-slate-800">Personal background</h3>
+        <p className="mb-3 text-xs text-slate-500">
+          Not on most CVs, but often the best way in. Used as common ground when a founder's source mentions the same place
+          or school, and to add a genuine personal line to friendly emails.
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Where did you grow up?"><input placeholder="e.g. Chennai" {...input('hometown')} /></Field>
+          <Field label="Where did you go to high school?"><input placeholder="e.g. Kendriya Vidyalaya, Chennai" {...input('high_school')} /></Field>
+          <div className="sm:col-span-2">
+            <span className="label">What do you spend real time on outside school or work?</span>
+            <TagInput value={value.activities || []} onChange={set('activities')} placeholder="e.g. Chess, Running" suggestions={ACTIVITY_SUGGESTIONS} />
+          </div>
+        </div>
+      </div>
       <div>
         <h3 className="mb-2 text-sm font-semibold text-slate-800">Interests</h3>
         <TagInput value={value.interests} onChange={set('interests')} placeholder="e.g. Generative AI" suggestions={INTEREST_SUGGESTIONS} />

@@ -1,13 +1,14 @@
-import { Clock, Columns3, Download, Inbox, Paperclip, RefreshCw, Rows3, Search, Send, Trash2 } from 'lucide-react'
+import { Clock, Columns3, Download, Inbox, Paperclip, RefreshCw, Rows3, Search, Send, Sparkles, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../api'
+import BatchDraft from '../components/BatchDraft'
 import { Avatar, Badge, Button, Card, Empty, ErrorBox, PageHeader, STATUS, Spinner, cx } from '../components/ui'
 import { useApp } from '../state'
 
-const AFTER_SEND = ['test_sent', 'replied', 'follow_up', 'no_response', 'closed']
+const AFTER_SEND = ['test_sent', 'follow_up', 'replied', 'meeting', 'no_response', 'closed']
 const BEFORE_SEND = ['saved', 'draft', 'closed']
-const ORDER = ['saved', 'draft', 'test_sent', 'follow_up', 'replied', 'no_response', 'closed']
+const ORDER = ['saved', 'draft', 'test_sent', 'follow_up', 'replied', 'meeting', 'no_response', 'closed']
 
 const fmt = (iso) => (iso ? new Date(iso + (iso.endsWith('Z') || iso.includes('+') ? '' : 'Z')).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '—')
 
@@ -17,7 +18,9 @@ function Pipeline() {
   const [error, setError] = useState('')
   const [filter, setFilter] = useState('')
   const [q, setQ] = useState('')
-  const [view, setView] = useState('table')
+  const [params] = useSearchParams()
+  const [view, setView] = useState(params.get('view') === 'board' ? 'board' : 'table')
+  const [batch, setBatch] = useState(null)
   const load = () => api.outreach(candidateId).then(setRows).catch((e) => setError(e.message))
   useEffect(() => { load() }, [candidateId]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -25,6 +28,7 @@ function Pipeline() {
     if (status === o.status) return
     let note = ''
     if (status === 'replied') note = window.prompt('Optional: note about the reply', '') || ''
+    if (status === 'meeting') note = window.prompt('Optional: when is the meeting / coffee chat?', '') || ''
     try {
       const u = await api.setStatus(o.id, status, note)
       setRows((r) => r.map((x) => (x.id === o.id ? { ...x, ...u } : x)))
@@ -63,10 +67,11 @@ function Pipeline() {
       </select>
     </>
   )
+  const undrafted = rows.filter((r) => r.saved && !r.body)
   const exportCsv = () => api.exportOutreach(candidateId).catch((e) => notify(e.message, 'error'))
   return (
     <div>
-      <div className="mb-4 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+      <div className="mb-4 grid grid-cols-4 gap-3 lg:grid-cols-8">
         {ORDER.map((s) => (
           <button key={s} onClick={() => setFilter(filter === s ? '' : s)}
             className={cx('card px-4 py-3 text-left transition', filter === s ? 'border-brand-500 ring-2 ring-brand-100' : 'hover:border-slate-300')}>
@@ -86,8 +91,14 @@ function Pipeline() {
           <button onClick={() => setView('table')} aria-pressed={view === 'table'} className={cx('flex items-center gap-1 rounded-l-lg px-3 py-2 text-xs font-medium', view === 'table' ? 'bg-slate-100' : 'text-slate-500')}><Rows3 className="size-3.5" />Table</button>
           <button onClick={() => setView('board')} aria-pressed={view === 'board'} className={cx('flex items-center gap-1 rounded-r-lg px-3 py-2 text-xs font-medium', view === 'board' ? 'bg-slate-100' : 'text-slate-500')}><Columns3 className="size-3.5" />Board</button>
         </div>
+        {undrafted.length > 0 && (
+          <Button size="sm" icon={Sparkles} onClick={() => setBatch(undrafted.slice(0, 20).map((o) => ({ id: o.founder_id, name: o.founder.name, startup: o.founder.startup.name })))}>
+            Draft emails for {Math.min(20, undrafted.length)} saved
+          </Button>
+        )}
         <Button variant="secondary" size="sm" icon={Download} onClick={exportCsv}>Export CSV</Button>
       </div>
+      {batch && <BatchDraft founders={batch} onClose={() => { setBatch(null); load() }} onDone={load} />}
       {shown.length === 0 && <p className="py-10 text-center text-sm text-slate-500">No outreach matches your search.</p>}
       {view === 'board' && shown.length > 0 && (
         <div className="flex gap-3 overflow-x-auto pb-2">

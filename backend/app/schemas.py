@@ -34,8 +34,11 @@ class CandidateIn(BaseModel):
     interests: list[str] = []
     links: list[str] = []
     summary: str = Field("", max_length=2000)
+    hometown: str = Field("", max_length=120)
+    high_school: str = Field("", max_length=160)
+    activities: list[str] = []
 
-    @field_validator("skills", "interests", "links")
+    @field_validator("skills", "interests", "links", "activities")
     @classmethod
     def _trim(cls, v):
         return [s.strip()[:80] for s in v if s and s.strip()][:40]
@@ -72,9 +75,29 @@ class TestSendIn(BaseModel):
     attach_resume: bool = True   # attach the candidate's stored CV, if there is one
 
 
-OutreachStatus = Literal["saved", "draft", "test_sent", "replied", "follow_up", "no_response", "closed"]
+OutreachStatus = Literal["saved", "draft", "test_sent", "follow_up", "replied", "meeting", "no_response", "closed"]
 
 
 class StatusIn(BaseModel):
     status: OutreachStatus
     note: str = Field("", max_length=1000)
+
+
+MessageKind = Literal["follow_up", "thank_you"]
+
+
+class BatchGenerateIn(BaseModel):
+    candidate_id: int
+    founder_ids: list[int] = Field(min_length=1, max_length=10)
+    tone: Literal["professional", "friendly", "concise"] = "professional"
+    overwrite: bool = False   # keep drafts the user already has unless asked
+
+
+class MessageGenerateIn(BaseModel):
+    kind: MessageKind
+    tone: Literal["professional", "friendly", "concise"] = "professional"
+
+
+class MessageUpdateIn(BaseModel):
+    subject: str = Field(min_length=1, max_length=200)
+    body: str = Field(min_length=1, max_length=5000)

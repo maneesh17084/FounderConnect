@@ -15,12 +15,13 @@ emailing real founders.
 
 **What I built.** A full-stack web app (React + FastAPI + SQLite) that covers the whole flow:
 
-- Upload a CV (PDF/DOCX) or enter details manually, then review and edit the extracted profile.
+- Upload a CV (PDF/DOCX) or enter details manually, then review and edit the extracted profile. Like Mapped, it also asks what a CV leaves out: where you grew up, your school and what you do outside work.
 - Set preferences: role, industries, cities, stage, and what you're asking for (internship, full-time role or advice).
-- Get a ranked list of 52 founders at 22 startups. Each card has a score, matching skills and the top reasons.
+- Get a ranked list of 52 founders at 22 startups. Each card has a score split into career fit and personal connection, matching skills and the top reasons, and can be re-sorted by personal connection.
 - Open a founder profile: background, company, source links, a 7-part match breakdown, and the email-finding result.
 - Generate an email in three tones, edit it, preview it, and test-send it with the CV attached (opt-in; the file is kept only for this and can be removed).
-- Track outreach: saved, draft, test sent, replied, follow up, no response or closed, with an activity log.
+- Draft emails for many founders at once, then write a follow-up (after no reply) or a thank-you note (after a reply or meeting) in the same thread.
+- Track outreach: saved, draft, test sent, follow up, replied, meeting booked, no response or closed, with an activity log, a board view, CSV export and analytics over a chosen date range.
 - Browse the dataset with its sources at `/data`.
 
 **From a minimal brief to a product.** I first wrote down the five Mapped screens as user jobs, then
@@ -196,6 +197,8 @@ of the UI and API (without the LLM) fits free tiers (e.g. a small VM or a free a
 
 - **Database size (52 founders).** Chosen deliberately: depth and verifiability over breadth. Sourcing is manual plus a script check; scaling it is the next job.
 - **Skills and roles per startup are inferred** from the product domain, not from job posts (labelled in the UI).
+- **Hometown and school rarely match yet.** None of the cited founder sources state a hometown or high school, so these answers only count when a source mentions them, or (more weakly) when a startup is based in your hometown. Nothing is guessed. Their main use today is the personal line in friendly emails.
+- **Follow-ups and thank-you notes are templates**, not LLM output, so they can never claim what was said in a reply or a call; the user adds the specific detail.
 - **Pattern-guessed emails are unverified.** I stopped at DNS MX on purpose (see Email-finding method). The paid verifier step is designed and costed, but not wired to a paid API.
 - **Resume parsing is rule-based** (plus optional LLM gap-filling). It handles standard single-column CVs well; scanned PDFs need OCR (not implemented), and multi-column layouts may need manual fixes, which the review step allows.
 - **Profile similarity uses TF-IDF**: fast and dependency-free, but weaker than embeddings. sentence-transformers is supported as an optional install.

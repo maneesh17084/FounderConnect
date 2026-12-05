@@ -270,3 +270,72 @@ def test_docx_resume_and_demo_have_cv(client):
     demo = client.post("/api/demo")
     _login(client, demo)
     assert demo.json()["resume"]["filename"] == "sample_resume_aarav.pdf"
+
+
+def test_mapped_style_features(client):
+    """Personal questions, sort by connection, batch drafts, follow-up/thank-you, meeting stage, analytics."""
+    r = client.post("/api/demo")
+    cid = _login(client, r)
+    assert r.json()["hometown"] == "Chennai" and r.json()["activities"][0] == "Chess"
+
+    # Hometown counts as (weak) common ground with startups based there
+    res = client.get(f"/api/matches/{cid}").json()["results"]
+    fresh = next(x for x in res if x["founder"]["startup"]["name"] == "Freshworks")
+    assert any("grew up" in c for c in fresh["common_ground"])
+
+    by_conn = client.get(f"/api/matches/{cid}?sort=connection").json()["results"]
+    conns = [x["connection"] for x in by_conn]
+    assert conns == sorted(conns, reverse=True) and by_conn[0]["rank"] >= 1
+    assert client.get(f"/api/matches/{cid}?sort=bogus").status_code == 422
+
+    # Batch drafting keeps existing drafts unless asked
+    ids = [x["founder_id"] for x in res[:4]]
+    first = client.post("/api/emails/generate", json={"candidate_id": cid, "founder_id": ids[0], "tone": "friendly"}).json()
+    assert "Outside work I spend a lot of time on chess" in first["body"]
+    b = client.post("/api/emails/batch", json={"candidate_id": cid, "founder_ids": ids}).json()
+    assert b["drafted"] == 3 and b["kept"] == 1
+    assert client.post("/api/emails/batch", json={"candidate_id": cid, "founder_ids": list(range(1, 12))}).status_code == 422
+    tracker = {o["founder_id"]: o for o in client.get(f"/api/outreach/{cid}").json()}
+    assert all(tracker[i]["status"] == "draft" and tracker[i]["body"] for i in ids)
+
+    oid = tracker[ids[0]]["id"]
+    # Follow-up only after the first email went out; thank-you only after a reply
+    assert client.post(f"/api/emails/{oid}/messages", json={"kind": "follow_up"}).status_code == 400
+    assert client.post(f"/api/emails/{oid}/test-send", json={}).status_code == 200
+    fu = client.post(f"/api/emails/{oid}/messages", json={"kind": "follow_up"})
+    assert fu.status_code == 200 and not fu.json()["warnings"], fu.json()
+    msg = next(m for m in fu.json()["messages"] if m["kind"] == "follow_up")
+    assert msg["subject"].startswith("Re: ") and msg["body"].startswith("Hi ")
+    client.put(f"/api/emails/{oid}/messages/follow_up", json={"subject": msg["subject"], "body": msg["body"] + "\n\nP.S. edited"})
+    sent = client.post(f"/api/emails/{oid}/messages/follow_up/test-send", json={"attach_resume": False}).json()
+    assert sent["status"] == "follow_up" and sent["attachment"] is None
+    assert any(e["kind"] == "follow_up_sent" for e in sent["events"])
+    assert client.post(f"/api/emails/{oid}/messages", json={"kind": "thank_you"}).status_code == 400
+
+    assert client.patch(f"/api/outreach/{oid}/status", json={"status": "meeting"}).json()["meeting_at"]
+    ty = client.post(f"/api/emails/{oid}/messages", json={"kind": "thank_you", "tone": "friendly"}).json()
+    assert not ty["warnings"]
+    assert client.post(f"/api/emails/{oid}/messages/thank_you/test-send", json={}).status_code == 200
+    # Re-sending the first email must not undo "Meeting booked"
+    assert client.post(f"/api/emails/{oid}/test-send", json={}).json()["status"] == "meeting"
+
+    a = client.get(f"/api/analytics/{cid}?days=7").json()
+    t = a["totals"]
+    assert t["founders_contacted"] == 1 and t["replies"] == 1 and t["meetings"] == 1 and t["reply_rate"] == 100
+    assert t["emails_sent"] == 4 and t["drafts"] == 4 and a["bucket"] == "day" and len(a["series"]) == 7
+    assert sum(d["sent"] for d in a["series"]) == 4
+    assert client.get(f"/api/analytics/{cid}?days=0").json()["totals"]["meetings"] == 1
+    d = client.get(f"/api/dashboard/{cid}").json()
+    assert d["by_status"]["meeting"] == 1 and d["replied"] == 1
+
+
+def test_follow_up_and_thank_you_templates_valid_for_every_founder(client):
+    from app.services.email_writer import build_facts, follow_up_email, thank_you_email, validate_email
+
+    cid = _profile(client)
+    cand = client.get(f"/api/profile/{cid}").json()
+    for r in client.get(f"/api/matches/{cid}").json()["results"]:
+        facts = build_facts(cand, r["founder"], r, "internship", "Full-Stack Developer")
+        for tone in ("professional", "friendly", "concise"):
+            for d in (follow_up_email(facts, "Hello", tone), thank_you_email(facts, tone)):
+                assert validate_email(d, facts, min_words=40, max_words=150) == [], (r["founder"]["name"], tone, d)

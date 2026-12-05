@@ -86,13 +86,19 @@ def recheck_email(fid: int, db: Session = Depends(get_db)):
 @router.get("/matches/{candidate_id}")
 def get_matches(candidate_id: int, q: str = "", industry: str = "", location: str = "", stage: str = "",
                 min_score: int = Query(0, ge=0, le=100), saved_only: bool = False,
-                shared_only: bool = False,
+                shared_only: bool = False, sort: str = Query("match", pattern="^(match|connection|fit)$"),
                 db: Session = Depends(get_db), token: str = Depends(session_token)):
     cand = require_candidate(db, candidate_id, token)
     ranked, fdicts = matches_for(db, cand)
+    ranks = {m["founder_id"]: i for i, m in enumerate(ranked, start=1)}  # overall rank is always by match score
+    if sort == "connection":
+        ranked = sorted(ranked, key=lambda m: (-m["connection"], -len(m["shared_background"]), -m["match_score"]))
+    elif sort == "fit":
+        ranked = sorted(ranked, key=lambda m: (-m["career_fit"], -m["match_score"]))
     outreach = {o.founder_id: o for o in db.query(Outreach).filter_by(candidate_id=candidate_id)}
     out = []
-    for rank, m in enumerate(ranked, start=1):
+    for m in ranked:
+        rank = ranks[m["founder_id"]]
         f = fdicts[m["founder_id"]]
         s = f["startup"]
         if q and q.lower() not in f"{f['name']} {s['name']} {' '.join(s['tags'])}".lower():

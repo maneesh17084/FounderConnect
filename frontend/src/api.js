@@ -79,6 +79,13 @@ export const api = {
   toggleSaved: (cid, fid) => request('/saved', { method: 'POST', body: { candidate_id: cid, founder_id: fid } }),
   generateEmail: (cid, fid, tone) =>
     request('/emails/generate', { method: 'POST', body: { candidate_id: cid, founder_id: fid, tone } }),
+  batchGenerate: (cid, founderIds, tone, overwrite = false) =>
+    request('/emails/batch', { method: 'POST', body: { candidate_id: cid, founder_ids: founderIds, tone, overwrite } }),
+  generateMessage: (oid, kind, tone) => request(`/emails/${oid}/messages`, { method: 'POST', body: { kind, tone } }),
+  updateMessage: (oid, kind, d) => request(`/emails/${oid}/messages/${kind}`, { method: 'PUT', body: d }),
+  sendMessage: (oid, kind, attachResume = false) =>
+    request(`/emails/${oid}/messages/${kind}/test-send`, { method: 'POST', body: { attach_resume: attachResume } }),
+  analytics: (cid, days) => request(`/analytics/${cid}?days=${days}`),
   getDraft: (oid) => request(`/emails/${oid}`),
   updateDraft: (oid, d) => request(`/emails/${oid}`, { method: 'PUT', body: d }),
   testSend: (oid, attachResume = true) => request(`/emails/${oid}/test-send`, { method: 'POST', body: { attach_resume: attachResume } }),

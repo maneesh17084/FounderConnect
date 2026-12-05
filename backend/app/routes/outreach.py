@@ -2,7 +2,7 @@ import csv
 import io
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
@@ -15,8 +15,8 @@ from .founders import matches_for
 
 router = APIRouter(prefix="/api", tags=["outreach"])
 
-STATUS_LABELS = {"saved": "Saved", "draft": "Draft", "test_sent": "Test sent", "replied": "Replied",
-                 "follow_up": "Follow up", "no_response": "No response", "closed": "Closed"}
+STATUS_LABELS = {"saved": "Saved", "draft": "Draft", "test_sent": "Test sent", "follow_up": "Follow up",
+                 "replied": "Replied", "meeting": "Meeting booked", "no_response": "No response", "closed": "Closed"}
 FOLLOW_UP_AFTER = timedelta(days=5)
 
 
@@ -100,10 +100,15 @@ def set_status(oid: int, body: StatusIn, db: Session = Depends(get_db), token: s
     o = require_outreach(db, oid, token)
     if body.status == "test_sent" and not o.sent_at:
         raise HTTPException(400, "Use 'Send test email' to mark as sent; status is only set after a real SMTP submission.")
-    if body.status in ("replied", "no_response", "follow_up") and not o.sent_at:
+    if body.status in ("replied", "meeting", "no_response", "follow_up") and not o.sent_at:
         raise HTTPException(400, "This email has not been sent yet.")
     prev = o.status
     o.status = body.status
+    now = datetime.now(timezone.utc)
+    if body.status in ("replied", "meeting") and not o.replied_at:
+        o.replied_at = now          # a booked meeting implies they replied
+    if body.status == "meeting" and not o.meeting_at:
+        o.meeting_at = now
     if body.note:
         o.notes = ((o.notes + "\n") if o.notes else "") + body.note
     log(db, o, "status_changed", f"{STATUS_LABELS.get(prev, prev)} → {STATUS_LABELS[body.status]}"
@@ -131,7 +136,7 @@ def dashboard(candidate_id: int, db: Session = Depends(get_db), token: str = Dep
         if o.saved or o.status != "saved":
             counts[o.status] += 1
     sent = [o for o in rows if o.sent_at]
-    replied = counts["replied"]
+    replied = counts["replied"] + counts["meeting"]  # a booked meeting is a reply too
     top = []
     for m in ranked[:5]:
         f = fdicts[m["founder_id"]]
@@ -152,4 +157,46 @@ def dashboard(candidate_id: int, db: Session = Depends(get_db), token: str = Dep
         "top_matches": top,
         "recent": [outreach_dict(o, include_events=False) for o in recent],
         "industries": sorted({fdicts[m["founder_id"]]["startup"]["industry"] for m in ranked[:10]}),
+    }
+
+
+def _utc(dt):
+    return dt.replace(tzinfo=timezone.utc) if dt is not None and dt.tzinfo is None else dt
+
+
+@router.get("/analytics/{candidate_id}")
+def analytics(candidate_id: int, days: int = Query(30, ge=0, le=3650), db: Session = Depends(get_db),
+              token: str = Depends(session_token)):
+    """Sends, replies and meetings over a date range (days=0 means all time), with a
+    per-day (<= 31 days) or per-week series for the chart."""
+    require_candidate(db, candidate_id, token)
+    rows = db.query(Outreach).filter_by(candidate_id=candidate_id).all()
+    now = datetime.now(timezone.utc)
+    events = [(e.kind, _utc(e.created_at)) for o in rows for e in o.events]
+    stamps = [t for _, t in events] + [_utc(o.replied_at) for o in rows if o.replied_at] +              [_utc(o.meeting_at) for o in rows if o.meeting_at]
+    start = now - timedelta(days=days) if days else (min(stamps) if stamps else now)
+    in_range = lambda t: t is not None and start <= t <= now  # noqa: E731
+    sends = [t for k, t in events if k in ("test_sent", "follow_up_sent", "thank_you_sent") and in_range(t)]
+    first_sends = [t for k, t in events if k == "test_sent" and in_range(t)]
+    replies = [_utc(o.replied_at) for o in rows if in_range(_utc(o.replied_at))]
+    meetings = [_utc(o.meeting_at) for o in rows if in_range(_utc(o.meeting_at))]
+    drafts = [t for k, t in events if k == "draft_created" and in_range(t)]
+    contacted = len({o.id for o in rows if o.sent_at and in_range(_utc(o.sent_at))})
+
+    span = days or max(1, (now - start).days + 1)  # number of calendar days shown, ending today
+    step = timedelta(days=1) if span <= 31 else timedelta(days=7)
+    series, cur = [], (now - step * ((span - 1) // step.days)).replace(hour=0, minute=0, second=0, microsecond=0)
+    while cur <= now:
+        nxt = cur + step
+        count = lambda ts: sum(1 for t in ts if cur <= t < nxt)  # noqa: E731
+        series.append({"start": cur.date().isoformat(), "sent": count(sends), "replies": count(replies),
+                       "meetings": count(meetings)})
+        cur = nxt
+    return {
+        "days": days, "bucket": "day" if step.days == 1 else "week",
+        "totals": {"drafts": len(drafts), "emails_sent": len(sends), "founders_contacted": contacted,
+                   "first_emails": len(first_sends), "replies": len(replies), "meetings": len(meetings),
+                   "reply_rate": round(len(replies) / contacted * 100) if contacted else None,
+                   "meeting_rate": round(len(meetings) / contacted * 100) if contacted else None},
+        "series": series,
     }
