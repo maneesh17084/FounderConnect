@@ -1,6 +1,6 @@
 import { Search, SlidersHorizontal, Sparkles, UserX } from 'lucide-react'
 import Select from '../components/Select'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../api'
 import BatchDraft from '../components/BatchDraft'
 import FounderCard from '../components/FounderCard'
@@ -33,14 +33,23 @@ export default function Discover() {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(null)
+  const [loading, setLoading] = useState(false)
+  const latest = useRef(0)
   const dq = useDebounced(q)
 
   const params = useMemo(() => ({ q: dq, industry, location, stage, min_score: minScore || '', saved_only: savedOnly || '',
     shared_only: sharedOnly || '', sort }), [dq, industry, location, stage, minScore, savedOnly, sharedOnly, sort])
 
+  // Filters can change faster than the server answers. Only the newest request may update the list,
+  // so a slow earlier answer (say, SpaceTech) never replaces the results for the filter now chosen.
   const load = () => {
+    const ticket = ++latest.current
     setError('')
-    api.matches(candidateId, params).then(setData).catch((e) => setError(e.message))
+    setLoading(true)
+    api.matches(candidateId, params)
+      .then((d) => { if (ticket === latest.current) setData(d) })
+      .catch((e) => { if (ticket === latest.current) setError(e.message) })
+      .finally(() => { if (ticket === latest.current) setLoading(false) })
   }
   useEffect(load, [candidateId, params])
 
@@ -79,7 +88,7 @@ export default function Discover() {
           <label className="relative md:col-span-3">
             <span className="sr-only">Search</span>
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-            <input className="input pl-9" placeholder="Search founder, company or topic" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input className="input pl-9" placeholder="Name, company, industry…" aria-label="Search by name, company, industry, city or topic" value={q} onChange={(e) => setQ(e.target.value)} />
           </label>
           <div className="md:col-span-2">
             <Select label="Industry" value={industry} onChange={setIndustry} menuWidth={220}
@@ -136,7 +145,7 @@ export default function Discover() {
         </Empty>
       )}
       {data && data.results.length > 0 && (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className={`grid gap-4 transition-opacity md:grid-cols-2 ${loading ? 'opacity-60' : ''}`} aria-busy={loading}>
           {data.results.map((m) => <FounderCard key={m.founder_id} m={m} onToggleSave={toggleSave} saving={saving === m.founder_id} />)}
         </div>
       )}

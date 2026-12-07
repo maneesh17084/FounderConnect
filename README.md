@@ -121,7 +121,7 @@ What changes on Vercel (the app detects the `VERCEL` environment variable itself
 ## Tests
 ```bash
 cd backend
-pytest -q                        # 32 tests: parser, skills, matching, email rules, sessions, CV, follow-ups, analytics, full API flow
+pytest -q                        # 33 tests: parser, skills, matching, search, email rules, sessions, CV, follow-ups, analytics, full API flow
 python ../scripts/check_sources.py   # verifies every source URL and that each founder is named in it
 ```
 The flow test uploads the sample CV and walks the whole flow: preferences, ranking, re-ranking after

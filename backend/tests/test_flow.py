@@ -198,6 +198,20 @@ def test_demo_filters_export_and_team_warning(client):
     assert all(x["founder"]["startup"]["stage"] == stage
                for x in client.get(f"/api/matches/{cid}", params={"stage": stage}).json()["results"])
 
+    # Search covers industry, city and stage, needs every word, and matches whole-word starts only
+    def found(q):
+        return [x["founder"] for x in client.get(f"/api/matches/{cid}", params={"q": q}).json()["results"]]
+    fintech = [x["founder"] for x in res if x["founder"]["startup"]["industry"] == "FinTech"]
+    assert fintech and {f["id"] for f in fintech} <= {f["id"] for f in found("fintech")}
+    assert found("bengaluru") and all("bengaluru" in f["startup"]["location"].lower() for f in found("bengaluru"))
+    both = found("fintech bengaluru")
+    assert both and all("Bengaluru" in f["startup"]["location"] for f in both)
+    assert not any(f["startup"]["location"] == "Chennai" and "ai" not in f["startup"]["name"].lower().split()
+                   for f in found("ai"))   # "ai" must not match inside "Chennai"
+    assert found("early stage") and all(f["startup"]["stage"] == "Early-stage" or "early" in
+                                        f["startup"]["description"].lower() for f in found("early stage"))
+    assert client.get("/api/founders", params={"q": "spacetech"}).json()
+
     # Writing to one co-founder flags the others at the same startup
     meesho = [x for x in res if x["founder"]["startup"]["name"] == "Meesho"]
     a, b = meesho[0]["founder_id"], meesho[1]["founder_id"]
@@ -353,3 +367,31 @@ def test_deleted_profile_leaves_nothing_for_the_next_one(client):
     new_cid = _login(client, client.post("/api/demo"))
     assert new_cid != cid
     assert client.get("/api/dev/inbox").json() == []
+
+
+def test_analytics_ranges_match_their_chart(client):
+    """Every range covers whole calendar days, and its totals equal the sum of the chart's bars."""
+    from datetime import datetime, timedelta, timezone
+
+    from app.database import SessionLocal
+    from app.models import Outreach, OutreachEvent
+
+    cid = _login(client, client.post("/api/demo"))
+    fid = client.get(f"/api/matches/{cid}").json()["results"][0]["founder_id"]
+    client.post("/api/saved", json={"candidate_id": cid, "founder_id": fid})
+    db = SessionLocal()
+    o = db.query(Outreach).filter_by(candidate_id=cid).first()
+    now = datetime.now(timezone.utc)
+    today = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    ages = [0, 6.9, 13, 30.5, 60, 87, 89.9, 200]
+    stamps = [now - timedelta(days=a) for a in ages]
+    for t in stamps:
+        db.add(OutreachEvent(outreach_id=o.id, kind="test_sent", created_at=t))
+    db.commit()
+    db.close()
+    for days in (7, 30, 90, 0):
+        a = client.get(f"/api/analytics/{cid}", params={"days": days}).json()
+        start = today - timedelta(days=days - 1) if days else min(stamps).replace(hour=0, minute=0, second=0, microsecond=0)
+        expected = sum(1 for t in stamps if t >= start)
+        assert a["totals"]["emails_sent"] == expected == sum(x["sent"] for x in a["series"]), (days, a["totals"])
+    client.delete(f"/api/profile/{cid}")

@@ -2,6 +2,7 @@ import { Clock, Columns3, Download, Inbox, Paperclip, RefreshCw, Rows3, Search, 
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../api'
+import { matchesWords } from '../search'
 import BatchDraft from '../components/BatchDraft'
 import { Avatar, Badge, Button, Card, Empty, ErrorBox, PageHeader, STATUS, Spinner, cx } from '../components/ui'
 import { useApp } from '../state'
@@ -54,9 +55,8 @@ function Pipeline() {
     )
 
   const counts = Object.fromEntries(ORDER.map((s) => [s, rows.filter((r) => r.status === s).length]))
-  const needle = q.trim().toLowerCase()
-  const shown = rows.filter((r) => (!filter || r.status === filter) && (!needle ||
-    `${r.founder.name} ${r.founder.startup.name} ${r.subject} ${r.notes}`.toLowerCase().includes(needle)))
+  const shown = rows.filter((r) => (!filter || r.status === filter) &&
+    matchesWords([r.founder.name, r.founder.startup.name, r.subject, r.notes].join(' '), q))
   const statusSelect = (o, cls = '') => (
     <>
       <Select id={`st-${view}-${o.id}`} label={`Status for ${o.founder.name}`} size="sm" className={cls} value={o.status}
@@ -96,7 +96,8 @@ function Pipeline() {
         <Button variant="secondary" size="sm" icon={Download} onClick={exportCsv}>Export CSV</Button>
       </div>
       {batch && <BatchDraft founders={batch} onClose={() => { setBatch(null); load() }} onDone={load} />}
-      {shown.length === 0 && <p className="py-10 text-center text-sm text-slate-500">No outreach matches your search.</p>}
+      {shown.length === 0 && <p className="py-10 text-center text-sm text-slate-500">No outreach matches {q.trim() ? 'your search' : 'this status'}{q.trim() && filter ? ' and status' : ''}.{' '}
+        <button className="font-medium text-brand-600" onClick={() => { setQ(''); setFilter('') }}>Show all</button></p>}
       {view === 'board' && shown.length > 0 && (
         <div className="flex gap-3 overflow-x-auto pb-2">
           {ORDER.filter((st) => !filter || st === filter).map((st) => {

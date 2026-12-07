@@ -2,6 +2,7 @@ import { CheckCircle2, ExternalLink, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
+import { matchesWords } from '../search'
 import { Badge, Card, ErrorBox, PageHeader, Spinner } from '../components/ui'
 import { useApp } from '../state'
 
@@ -31,7 +32,8 @@ export default function DataSources() {
       s.founders.push(f)
       map.set(f.startup.id, s)
     })
-    return [...map.values()].filter((s) => !q || `${s.name} ${s.industry} ${s.location} ${s.founders.map((f) => f.name).join(' ')}`.toLowerCase().includes(q.toLowerCase()))
+    return [...map.values()].filter((s) => matchesWords(
+      [s.name, s.industry, s.location, s.stage, ...(s.tags || []), ...s.founders.flatMap((f) => [f.name, f.role])].join(' '), q))
   }, [founders, q])
 
   if (error) return <ErrorBox>{error}</ErrorBox>

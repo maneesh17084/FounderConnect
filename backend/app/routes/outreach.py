@@ -174,7 +174,13 @@ def analytics(candidate_id: int, days: int = Query(30, ge=0, le=3650), db: Sessi
     now = datetime.now(timezone.utc)
     events = [(e.kind, _utc(e.created_at)) for o in rows for e in o.events]
     stamps = [t for _, t in events] + [_utc(o.replied_at) for o in rows if o.replied_at] +              [_utc(o.meeting_at) for o in rows if o.meeting_at]
-    start = now - timedelta(days=days) if days else (min(stamps) if stamps else now)
+    # The range is whole calendar days ending today ("7 days" = today and the 6 before it), so the
+    # totals cover exactly the days the chart shows and always equal the sum of its bars.
+    today = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    if days:
+        start = today - timedelta(days=days - 1)
+    else:
+        start = min(stamps).replace(hour=0, minute=0, second=0, microsecond=0) if stamps else today
     in_range = lambda t: t is not None and start <= t <= now  # noqa: E731
     sends = [t for k, t in events if k in ("test_sent", "follow_up_sent", "thank_you_sent") and in_range(t)]
     first_sends = [t for k, t in events if k == "test_sent" and in_range(t)]
@@ -183,9 +189,10 @@ def analytics(candidate_id: int, days: int = Query(30, ge=0, le=3650), db: Sessi
     drafts = [t for k, t in events if k == "draft_created" and in_range(t)]
     contacted = len({o.id for o in rows if o.sent_at and in_range(_utc(o.sent_at))})
 
-    span = days or max(1, (now - start).days + 1)  # number of calendar days shown, ending today
+    span = (today - start).days + 1  # number of calendar days shown, ending today
     step = timedelta(days=1) if span <= 31 else timedelta(days=7)
-    series, cur = [], (now - step * ((span - 1) // step.days)).replace(hour=0, minute=0, second=0, microsecond=0)
+    buckets = -(-span // step.days)  # enough buckets to cover every day in the range (the last ends today)
+    series, cur = [], today + timedelta(days=1) - step * buckets
     while cur <= now:
         nxt = cur + step
         count = lambda ts: sum(1 for t in ts if cur <= t < nxt)  # noqa: E731

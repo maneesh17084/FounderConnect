@@ -1,3 +1,5 @@
+import re
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session, joinedload
 
@@ -16,6 +18,20 @@ def all_founders(db: Session) -> list[Founder]:
     return db.query(Founder).options(joinedload(Founder.startup), joinedload(Founder.contact)).order_by(Founder.id).all()
 
 
+def matches_query(f: dict, q: str) -> bool:
+    """Search box: every word typed must start a word somewhere in the founder's name and role, or the
+    startup's name, industry, city, stage, tags or description. "ai" finds "Sarvam AI" but not "Chennai";
+    "fintech bengaluru" finds fintech founders in Bengaluru."""
+    terms = re.findall(r"\w+", q.lower())
+    if not terms:
+        return True
+    s = f["startup"]
+    hay = " ".join([f["name"], f["role"], s["name"], s["industry"], s["location"], s["stage"],
+                    " ".join(s["tags"]), s["description"]]).lower()
+    words = re.findall(r"\w+", hay)
+    return all(any(w.startswith(t) for w in words) for t in terms)
+
+
 def matches_for(db: Session, cand: Candidate) -> tuple[list[dict], dict[int, dict]]:
     founders = all_founders(db)
     fdicts = {f.id: founder_dict(f) for f in founders}
@@ -29,8 +45,7 @@ def list_founders(q: str = "", industry: str = "", db: Session = Depends(get_db)
     out = []
     for f in all_founders(db):
         d = founder_dict(f)
-        hay = f"{d['name']} {d['startup']['name']} {d['startup']['description']}".lower()
-        if q and q.lower() not in hay:
+        if not matches_query(d, q):
             continue
         if industry and d["startup"]["industry"] != industry:
             continue
@@ -101,7 +116,7 @@ def get_matches(candidate_id: int, q: str = "", industry: str = "", location: st
         rank = ranks[m["founder_id"]]
         f = fdicts[m["founder_id"]]
         s = f["startup"]
-        if q and q.lower() not in f"{f['name']} {s['name']} {' '.join(s['tags'])}".lower():
+        if not matches_query(f, q):
             continue
         if industry and s["industry"] != industry:
             continue

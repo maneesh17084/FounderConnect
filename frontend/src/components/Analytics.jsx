@@ -29,7 +29,17 @@ export default function Analytics() {
   const [days, setDays] = useState(30)
   const [data, setData] = useState(null)
   const [hover, setHover] = useState(null)
-  useEffect(() => { api.analytics(candidateId, days).then(setData).catch(() => setData(null)) }, [candidateId, days])
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  // A quick switch between ranges must not let a slower, older answer replace the newer range's numbers.
+  useEffect(() => {
+    let current = true
+    setFailed(false)
+    api.analytics(candidateId, days)
+      .then((d) => { if (current) setData(d) })
+      .catch(() => { if (current) setFailed(true) })
+    return () => { current = false }
+  }, [candidateId, days, attempt])
 
   const t = data?.totals
   const series = data?.series || []
@@ -51,7 +61,9 @@ export default function Analytics() {
           ))}
         </div>
       </div>
-      {!t ? <p className="text-sm text-slate-500">Loading…</p> : (
+      {failed ? <p className="text-sm text-red-600">Couldn’t load analytics.{' '}
+          <button className="font-medium text-brand-600" onClick={() => setAttempt((n) => n + 1)}>Try again</button></p>
+        : !t ? <p className="text-sm text-slate-500">Loading…</p> : (
         <>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
             <Tile label="Emails sent" value={t.emails_sent} hint="first emails, follow-ups, thank-yous" />
