@@ -25,7 +25,9 @@ def check(bucket: str, key: str, limit: int, window: float) -> None:
         q.popleft()
     if len(q) >= limit:
         wait = int(window - (now - q[0])) + 1
-        raise HTTPException(429, f"Too many requests. Please try again in {wait} s.", headers={"Retry-After": str(wait)})
+        when = f"{wait} seconds" if wait < 90 else f"about {round(wait / 60)} minutes"
+        raise HTTPException(429, f"Too many requests from this network. Please try again in {when}.",
+                            headers={"Retry-After": str(wait)})
     q.append(now)
 
 

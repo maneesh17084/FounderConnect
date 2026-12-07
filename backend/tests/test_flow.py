@@ -339,3 +339,17 @@ def test_follow_up_and_thank_you_templates_valid_for_every_founder(client):
         for tone in ("professional", "friendly", "concise"):
             for d in (follow_up_email(facts, "Hello", tone), thank_you_email(facts, tone)):
                 assert validate_email(d, facts, min_words=40, max_words=150) == [], (r["founder"]["name"], tone, d)
+
+
+def test_deleted_profile_leaves_nothing_for_the_next_one(client):
+    """Start over removes the profile's test emails, and a new profile never inherits its id."""
+    cid = _login(client, client.post("/api/demo"))
+    fid = client.get(f"/api/matches/{cid}").json()["results"][0]["founder_id"]
+    oid = client.post("/api/emails/generate", json={"candidate_id": cid, "founder_id": fid}).json()["id"]
+    assert client.post(f"/api/emails/{oid}/test-send", json={}).status_code == 200
+    assert _inbox_newest(client)
+    assert client.delete(f"/api/profile/{cid}").json() == {"ok": True}
+
+    new_cid = _login(client, client.post("/api/demo"))
+    assert new_cid != cid
+    assert client.get("/api/dev/inbox").json() == []

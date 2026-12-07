@@ -1,6 +1,6 @@
-from contextlib import asynccontextmanager
-
 import json
+import mimetypes
+from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -15,6 +15,10 @@ from .routes import emails, founders, outreach, profiles
 from .security import candidate_for_token, session_token
 from .seed import ensure_seeded
 from .services import dev_inbox, llm, textsim
+
+# Windows' registry often lacks these, so FileResponse would send application/octet-stream.
+for _type, _ext in (("image/webp", ".webp"), ("image/svg+xml", ".svg"), ("text/javascript", ".js")):
+    mimetypes.add_type(_type, _ext)
 
 
 @asynccontextmanager

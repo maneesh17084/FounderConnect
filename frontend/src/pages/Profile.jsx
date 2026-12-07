@@ -61,9 +61,9 @@ export default function Profile() {
           <Button icon={Save} loading={busy} onClick={save}>Save changes</Button>
         </>} />
       <div className="mb-4"><ErrorBox>{error}</ErrorBox></div>
-      <div className="grid gap-6 lg:grid-cols-5">
-        <Card className="p-6 lg:col-span-3"><ProfileForm value={profile} onChange={setProfile} /></Card>
-        <div className="space-y-6 lg:col-span-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
+        <Card className="min-w-0 p-6 lg:col-span-3"><ProfileForm value={profile} onChange={setProfile} /></Card>
+        <div className="min-w-0 space-y-6 lg:col-span-2">
           <ResumeCard />
           <Card className="p-6">
             <h2 className="mb-4 font-semibold">Preferences</h2>

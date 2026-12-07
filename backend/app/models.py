@@ -12,6 +12,9 @@ def utcnow():
 
 class Candidate(Base):
     __tablename__ = "candidates"
+    # Never reuse the id of a deleted profile (SQLite otherwise hands out max(id)+1 again).
+    # PostgreSQL sequences never reuse ids anyway.
+    __table_args__ = {"sqlite_autoincrement": True}
     id = Column(Integer, primary_key=True)
     name = Column(String, nullable=False)
     email = Column(String, default="")

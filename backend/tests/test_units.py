@@ -225,3 +225,20 @@ def test_ensure_seeded_tops_up_an_outdated_database(client):
     db = SessionLocal()
     assert db.query(Founder).count() == before + 1 == len(load_csv("founders.csv"))
     db.close()
+
+
+def test_dev_inbox_start_survives_port_taken_during_startup(monkeypatch):
+    """Two servers starting together can both see port 1025 free; the loser must not crash the API."""
+    import socket
+    from app import config
+    from app.services import dev_inbox
+    with socket.socket() as busy:
+        busy.bind(("127.0.0.1", 0))
+        busy.listen()
+        monkeypatch.setattr(config, "SMTP_MODE", "smtp")
+        monkeypatch.setattr(config, "SMTP_PORT", busy.getsockname()[1])
+        monkeypatch.setattr(dev_inbox, "should_run", lambda: True)
+        monkeypatch.setattr(dev_inbox, "_port_in_use", lambda host, port: False)  # the race: check passed
+        monkeypatch.setattr(dev_inbox, "_controller", None)
+        assert dev_inbox.start().startswith("external server already on port")
+        assert dev_inbox._controller is None

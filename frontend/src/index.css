@@ -85,5 +85,7 @@ body::before {
    which matters on phones where every backdrop blur is expensive. Content stays searchable. */
 @utility offscreen-lazy {
   content-visibility: auto;
-  contain-intrinsic-size: auto 420px;
+  /* Placeholder height only. A one-value size would also make every off-screen card 420px wide
+     and push the grid wider than a phone screen. */
+  contain-intrinsic-size: auto 0px auto 420px;
 }

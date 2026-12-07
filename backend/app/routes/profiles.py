@@ -14,6 +14,7 @@ from ..ratelimit import limit
 from ..schemas import CandidateIn, PreferencesIn
 from ..security import new_token, require_candidate, session_token
 from ..serializers import candidate_dict
+from ..services import dev_inbox
 from ..services.resume_parser import ResumeError, extract_text, parse_resume_text
 from ..services.skills import normalize_skills
 
@@ -172,4 +173,5 @@ def delete_profile(cid: int, db: Session = Depends(get_db), token: str = Depends
     c = require_candidate(db, cid, token)
     db.delete(c)
     db.commit()
+    dev_inbox.delete_for(cid)  # its test emails (with the CV attached) go too
     return {"ok": True}

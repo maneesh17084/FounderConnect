@@ -6,6 +6,7 @@ backend/dev_inbox/*.eml and can be read at GET /api/dev/inbox. Nothing leaves
 the machine.
 """
 import email
+import email.parser
 import socket
 import time
 from email import policy
@@ -55,8 +56,14 @@ def start() -> str:
         return f"external server already on port {config.SMTP_PORT} (e.g. Mailpit)"
     from aiosmtpd.controller import Controller
 
-    _controller = Controller(_Handler(), hostname="127.0.0.1", port=config.SMTP_PORT)
-    _controller.start()
+    controller = Controller(_Handler(), hostname="127.0.0.1", port=config.SMTP_PORT)
+    try:
+        controller.start()
+    except OSError:
+        # Another process took the port between the check above and the bind (two servers starting
+        # at once). Test sends then go to that process; the API itself must still start.
+        return f"external server already on port {config.SMTP_PORT}"
+    _controller = controller
     return "running"
 
 
@@ -73,6 +80,20 @@ def state() -> str:
     if not should_run():
         return "disabled"
     return "running" if _controller is not None else "external"
+
+
+def delete_for(candidate_id: int) -> int:
+    """Remove a deleted profile's test emails, so a later profile can never see them."""
+    if not INBOX_DIR.exists():
+        return 0
+    parser, n = email.parser.BytesHeaderParser(), 0
+    for path in INBOX_DIR.glob("*.eml"):
+        with path.open("rb") as f:
+            owner = str(parser.parse(f)["X-FounderConnect-Candidate"] or "").strip()
+        if owner == str(candidate_id):
+            path.unlink(missing_ok=True)
+            n += 1
+    return n
 
 
 def list_messages(candidate_id: int | None = None, limit: int = 50) -> list[dict]:
