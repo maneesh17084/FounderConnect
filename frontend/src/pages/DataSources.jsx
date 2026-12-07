@@ -79,7 +79,7 @@ export default function DataSources() {
 
       <div className="space-y-3">
         {startups.map((s) => (
-          <Card key={s.id} className="p-5">
+          <Card key={s.id} className="offscreen-lazy p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -94,11 +94,20 @@ export default function DataSources() {
             </div>
             <div className="mt-3 overflow-x-auto">
               <table className="w-full min-w-[560px] text-sm">
+                <caption className="sr-only">Founders of {s.name}, their education and email-finding result</caption>
+                <thead>
+                  <tr className="text-left text-[11px] font-medium uppercase tracking-wide text-slate-500">
+                    <th scope="col" className="pb-1 pr-4 font-medium">Founder</th>
+                    <th scope="col" className="pb-1 pr-4 font-medium">Education</th>
+                    <th scope="col" className="pb-1 pr-4 font-medium">Best-guess email</th>
+                    <th scope="col" className="pb-1 text-right font-medium">Status</th>
+                  </tr>
+                </thead>
                 <tbody className="divide-y divide-slate-100">
                   {s.founders.map((f) => (
                     <tr key={f.id}>
                       <td className="py-2 pr-4"><Link to={`/founders/${f.id}`} className="font-medium hover:text-brand-700">{f.name}</Link><div className="text-xs text-slate-500">{f.role}</div></td>
-                      <td className="py-2 pr-4 text-xs text-slate-600">{f.education || <span className="text-slate-400">education not in source</span>}</td>
+                      <td className="py-2 pr-4 text-xs text-slate-600">{f.education || <span className="text-slate-500">education not in source</span>}</td>
                       <td className="py-2 pr-4 font-mono text-xs">{f.contact.best_guess}</td>
                       <td className="py-2 text-right"><Badge color={f.contact.status === 'domain_valid' ? 'amber' : 'slate'}><CheckCircle2 className="size-3" />{f.contact.status_label}</Badge></td>
                     </tr>

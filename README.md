@@ -104,7 +104,7 @@ vercel --prod
 
 What changes on Vercel (the app detects the `VERCEL` environment variable itself):
 - **Database:** SQLite lives in `/tmp`, so it is per-instance and resets when the instance goes idle.
-  The 34 startups and 77 founders are re-seeded on every cold start from the CSVs and the MX snapshot
+  The 37 startups and 82 founders are re-seeded on every cold start from the CSVs and the MX snapshot
   (no live DNS, under a second), and the sidebar warns users that their profile may reset.
   **For persistent data (recommended):** create a free Postgres database (Neon or Supabase), copy its
   connection string and set it as `DATABASE_URL` in *Project → Settings → Environment Variables*, then
@@ -128,6 +128,17 @@ The flow test uploads the sample CV and walks the whole flow: preferences, ranki
 a preference change, save, generate, edit, a blocked send to a founder address (403), a successful
 test send that is received by the SMTP catcher, then status tracking and dashboard counts.
 
+## Accessibility and performance
+- **Accessibility:** axe-core finds no WCAG 2.1 AA violations on any page (landing, onboarding,
+  discover, founder profile, compose, outreach, dashboard, profile, data) at desktop and phone widths.
+  Lighthouse scores 100 for Accessibility, Best Practices and SEO. Body text meets a 4.5:1 contrast
+  ratio on every surface; the dropdowns follow the ARIA combobox pattern and work with the keyboard.
+- **Performance:** every page except the landing page is a separate chunk loaded on first visit;
+  React and the router are a long-cached vendor chunk; fonts are bundled (no Google Fonts request);
+  long card lists use `content-visibility: auto`, and phones get a lighter glass blur. When the backend
+  serves the built UI it gzips text responses and caches hashed assets for a year (Vercel's CDN
+  does both itself).
+
 ## Project structure
 ```
 backend/app/
@@ -147,8 +158,8 @@ backend/app/
     email_sender.py     SMTP with hard recipient allowlist
     dev_inbox.py        built-in SMTP catcher for local test sends
 frontend/src/           React + Vite + Tailwind; pages/ and components/
-data/startups.csv       34 Indian startups (sourced, with selection reason)
-data/founders.csv       77 founders (every fact from the cited source)
+data/startups.csv       37 Indian startups (sourced, with selection reason)
+data/founders.csv       82 founders (every fact from the cited source)
 scripts/                check_sources.py, make_sample_resume.py, record_demo.py (re-records the How-it-works video)
 ```
 

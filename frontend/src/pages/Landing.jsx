@@ -94,7 +94,7 @@ export default function Landing() {
             <div key={s.title} className="card p-6">
               <div className="flex items-center gap-3">
                 <div className="flex size-10 items-center justify-center rounded-xl bg-brand-600 text-white"><s.icon className="size-5" /></div>
-                <span className="text-sm font-medium text-slate-400">Step {i + 1}</span>
+                <span className="text-sm font-medium text-slate-500">Step {i + 1}</span>
               </div>
               <h3 className="mt-4 font-semibold">{s.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">{s.text}</p>

@@ -4,6 +4,7 @@ import json
 
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -27,6 +28,19 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(title="FounderConnect API", version="1.0.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=config.CORS_ORIGINS, allow_credentials=True,
                    allow_methods=["*"], allow_headers=["*"])
+
+
+class TextGZip(GZipMiddleware):
+    """Compress HTML, JS, CSS and JSON. Video and images are already compressed, and gzipping the
+    video would break the byte-range requests browsers use to seek."""
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope["path"].endswith((".mp4", ".jpg", ".png", ".webp", ".pdf")):
+            await self.app(scope, receive, send)
+        else:
+            await super().__call__(scope, receive, send)
+
+
+app.add_middleware(TextGZip, minimum_size=1024)
 
 for r in (profiles.router, founders.router, outreach.router, emails.router):
     app.include_router(r)
@@ -83,7 +97,15 @@ def _read_json(name: str) -> dict:
 # Serve the built frontend (npm run build) from the same process, so a single
 # `uvicorn app.main:app` is a complete deployment. In dev, Vite serves the UI.
 if config.FRONTEND_DIST.exists():
-    app.mount("/assets", StaticFiles(directory=config.FRONTEND_DIST / "assets"), name="assets")
+    class HashedAssets(StaticFiles):
+        """Vite puts a content hash in every asset name, so browsers may cache them for a year."""
+        async def get_response(self, path, scope):
+            response = await super().get_response(path, scope)
+            if response.status_code == 200:
+                response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+            return response
+
+    app.mount("/assets", HashedAssets(directory=config.FRONTEND_DIST / "assets"), name="assets")
 
     @app.get("/{full_path:path}", include_in_schema=False)
     def spa(full_path: str):

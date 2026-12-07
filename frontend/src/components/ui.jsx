@@ -126,7 +126,7 @@ export function Toast({ toast, onClose }) {
     <div role="status" className="fixed bottom-6 right-6 z-50 flex max-w-sm items-start gap-3 rounded-2xl border border-slate-900/10 bg-white/60 p-4 shadow-lg">
       {ok ? <CheckCircle2 className="mt-0.5 size-5 text-green-600" /> : <AlertCircle className="mt-0.5 size-5 text-red-600" />}
       <p className="flex-1 text-sm text-slate-700">{toast.message}</p>
-      <button onClick={onClose} aria-label="Dismiss" className="text-slate-400 hover:text-slate-600"><X className="size-4" /></button>
+      <button onClick={onClose} aria-label="Dismiss" className="text-slate-500 hover:text-slate-600"><X className="size-4" /></button>
     </div>
   )
 }

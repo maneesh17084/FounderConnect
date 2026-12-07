@@ -120,11 +120,11 @@ function ResumeCard() {
             <div className="truncate text-sm font-medium">{cv.filename}</div>
             <div className="text-xs text-slate-500">{(cv.size / 1024).toFixed(0)} KB</div>
           </div>
-          <button className="text-slate-400 hover:text-slate-700" aria-label="Download CV" title="Download"
+          <button className="text-slate-500 hover:text-slate-700" aria-label="Download CV" title="Download"
             onClick={() => api.downloadResumeFile(candidateId, cv.filename).catch((e) => notify(e.message, 'error'))}>
             <Download className="size-4" />
           </button>
-          <button className="text-slate-400 hover:text-red-600 disabled:opacity-50" aria-label="Remove CV" title="Remove" disabled={!!busy} onClick={remove}>
+          <button className="text-slate-500 hover:text-red-600 disabled:opacity-50" aria-label="Remove CV" title="Remove" disabled={!!busy} onClick={remove}>
             <Trash2 className="size-4" />
           </button>
         </div>

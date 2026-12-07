@@ -151,7 +151,7 @@ function Pipeline() {
                 <td className="max-w-60 px-4 py-3">
                   {o.subject ? <Link to={`/compose/${o.founder_id}`} className="line-clamp-1 text-slate-700 hover:text-brand-700">{o.subject}</Link>
                     : <Link to={`/compose/${o.founder_id}`} className="text-brand-600 hover:underline">Write email</Link>}
-                  {o.notes && <div className="line-clamp-1 text-xs text-slate-400">{o.notes}</div>}
+                  {o.notes && <div className="line-clamp-1 text-xs text-slate-500">{o.notes}</div>}
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2">
@@ -207,14 +207,14 @@ function TestInbox() {
         <div className="border-b border-slate-900/[.06] pb-3 text-sm">
           <div className="font-semibold">{cur.subject}</div>
           <div className="text-xs text-slate-500">From {cur.from} → {cur.to}</div>
-          <div className="text-xs text-slate-400">{cur.date}</div>
+          <div className="text-xs text-slate-500">{cur.date}</div>
         </div>
         <pre className="mt-4 whitespace-pre-wrap font-sans text-sm leading-relaxed text-slate-700">{cur.body}</pre>
         {cur.attachments?.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-900/[.06] pt-3">
             {cur.attachments.map((a) => (
               <span key={a.filename} className="inline-flex items-center gap-2 rounded-md border border-slate-900/10 bg-white/45 px-2.5 py-1.5 text-xs">
-                <Paperclip className="size-3.5 text-slate-500" />{a.filename}<span className="text-slate-400">{(a.size / 1024).toFixed(0)} KB</span>
+                <Paperclip className="size-3.5 text-slate-500" />{a.filename}<span className="text-slate-500">{(a.size / 1024).toFixed(0)} KB</span>
               </span>
             ))}
           </div>

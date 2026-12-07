@@ -186,14 +186,14 @@ export default function ComposeEmail() {
               <div className="mt-4 rounded-xl border border-slate-900/10">
                 <div className="space-y-1 border-b border-slate-900/[.06] bg-white/45 px-4 py-3 text-sm">
                   <div><span className="text-slate-500">To: </span>{status?.test_recipient || 'test inbox (not configured)'} <Badge color="amber">test mode</Badge></div>
-                  <div className="text-xs text-slate-400">In production this would go to {founder.name} at {s.name}.</div>
+                  <div className="text-xs text-slate-500">In production this would go to {founder.name} at {s.name}.</div>
                   <div><span className="text-slate-500">Subject: </span><span className="font-medium">[TEST] {subject}</span></div>
                 </div>
                 <div className="whitespace-pre-wrap px-4 py-4 text-sm leading-relaxed">{body}</div>
                 {cv && attachCv && (
                   <div className="border-t border-slate-900/[.06] px-4 py-3">
                     <span className="inline-flex items-center gap-2 rounded-md border border-slate-900/10 bg-white/45 px-2.5 py-1.5 text-xs">
-                      <Paperclip className="size-3.5 text-slate-500" />{cv.filename}<span className="text-slate-400">{(cv.size / 1024).toFixed(0)} KB</span>
+                      <Paperclip className="size-3.5 text-slate-500" />{cv.filename}<span className="text-slate-500">{(cv.size / 1024).toFixed(0)} KB</span>
                     </span>
                   </div>
                 )}
@@ -274,7 +274,7 @@ export default function ComposeEmail() {
                     <span className={cx('absolute -left-[21px] top-1 size-2.5 rounded-full', e.kind === 'test_sent' ? 'bg-green-500' : e.kind.startsWith('send_') ? 'bg-red-500' : 'bg-slate-300')} />
                     <div className="text-sm font-medium">{EVENT_LABEL[e.kind] || e.kind}</div>
                     {e.detail && <div className="text-xs text-slate-500">{e.detail}</div>}
-                    <div className="text-xs text-slate-400">{new Date(e.created_at + (e.created_at.endsWith('Z') || e.created_at.includes('+') ? '' : 'Z')).toLocaleString()}</div>
+                    <div className="text-xs text-slate-500">{new Date(e.created_at + (e.created_at.endsWith('Z') || e.created_at.includes('+') ? '' : 'Z')).toLocaleString()}</div>
                   </li>
                 ))}
               </ol>

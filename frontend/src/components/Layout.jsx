@@ -1,5 +1,5 @@
 import { Database, LayoutDashboard, Mail, Menu, Search, Send, UserRound, X } from 'lucide-react'
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useApp } from '../state'
 import { Avatar, Spinner, cx } from './ui'
@@ -80,7 +80,7 @@ export default function Layout() {
             <Link to="/onboarding" className="text-sm font-medium text-brand-600">Get started →</Link>
           </div>
         </header>
-        <main className="mx-auto max-w-6xl px-4 py-8 sm:px-8"><Outlet /></main>
+        <main className="mx-auto max-w-6xl px-4 py-8 sm:px-8"><Suspense fallback={<Spinner />}><Outlet /></Suspense></main>
       </div>
     )
   }
@@ -107,7 +107,7 @@ export default function Layout() {
           <Logo />
         </header>
         <main className="mx-auto max-w-6xl px-4 py-8 sm:px-8">
-          <Outlet />
+          <Suspense fallback={<Spinner />}><Outlet /></Suspense>
         </main>
       </div>
     </div>

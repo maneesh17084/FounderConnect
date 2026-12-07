@@ -65,7 +65,7 @@ export default function Analytics() {
             <div className="mb-2 text-xs font-medium text-slate-600">Emails sent per {data.bucket}</div>
             <div className="relative flex" style={{ height: H + 24 }}>
               {/* y-axis */}
-              <div className="relative w-6 shrink-0 text-[10px] text-slate-400" aria-hidden="true">
+              <div className="relative w-6 shrink-0 text-[10px] text-slate-500" aria-hidden="true">
                 {ticks.map((v) => (
                   <span key={v} className="absolute right-1 -translate-y-1/2" style={{ top: H - (v / max) * H }}>{v}</span>
                 ))}
@@ -89,7 +89,7 @@ export default function Analytics() {
                     </div>
                   ))}
                 </div>
-                <div className="absolute inset-x-0 flex gap-[2px] text-[10px] text-slate-400" style={{ top: H + 6 }} aria-hidden="true">
+                <div className="absolute inset-x-0 flex gap-[2px] text-[10px] text-slate-500" style={{ top: H + 6 }} aria-hidden="true">
                   {series.map((d, i) => (
                     <div key={d.start} className="flex flex-1 justify-center overflow-visible whitespace-nowrap">{i % labelEvery === 0 ? fmtDay(d.start, 'day') : ''}</div>
                   ))}

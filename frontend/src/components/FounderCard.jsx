@@ -7,7 +7,7 @@ export default function FounderCard({ m, onToggleSave, saving }) {
   const s = f.startup
   const saved = m.outreach?.saved
   return (
-    <article className="card flex flex-col p-5 transition hover:border-brand-200 hover:shadow-sm">
+    <article className="card offscreen-lazy flex flex-col p-5 transition hover:border-brand-200 hover:shadow-sm">
       <div className="flex items-start gap-4">
         <Avatar name={f.name} />
         <div className="min-w-0 flex-1">
@@ -65,7 +65,7 @@ function MiniBar({ label, hint, value, empty }) {
       <div className="h-1.5 overflow-hidden rounded-full bg-slate-900/[.05]">
         <div className={cx('h-full rounded-full', scoreColor(v).bg)} style={{ width: `${v}%` }} />
       </div>
-      {!v && empty && <div className="mt-1 text-[11px] text-slate-400">{empty}</div>}
+      {!v && empty && <div className="mt-1 text-[11px] text-slate-500">{empty}</div>}
     </div>
   )
 }

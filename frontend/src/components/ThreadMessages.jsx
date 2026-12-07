@@ -75,7 +75,7 @@ function MessageEditor({ draft, kind, tone, onChange }) {
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" variant="secondary" icon={RefreshCw} loading={busy === 'gen'} onClick={generate}>Rewrite</Button>
             <Button size="sm" variant="secondary" icon={Save} loading={busy === 'save'} disabled={!dirty} onClick={save}>{dirty ? 'Save' : 'Saved'}</Button>
-            <span className="text-xs text-slate-400">{body.trim().split(/\s+/).filter(Boolean).length} words · template from verified facts</span>
+            <span className="text-xs text-slate-500">{body.trim().split(/\s+/).filter(Boolean).length} words · template from verified facts</span>
             <div className="flex-1" />
             <Button size="sm" icon={Send} loading={busy === 'send'} onClick={send}>{msg.sent_at ? 'Send test again' : 'Send test'}</Button>
           </div>

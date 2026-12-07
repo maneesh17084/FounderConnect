@@ -38,7 +38,7 @@ def test_upload_validation(client):
 
 def test_seeded_data(client):
     s = client.get("/api/system/status").json()
-    assert (s["data"]["startups"], s["data"]["founders"]) == (34, 77)
+    assert (s["data"]["startups"], s["data"]["founders"]) == (37, 82)
     founders = client.get("/api/founders").json()
     assert all(f["source_url"].startswith("https://") for f in founders)
 
@@ -47,7 +47,7 @@ def test_full_flow(client):
     cid = _profile(client)
 
     m = client.get(f"/api/matches/{cid}").json()
-    assert m["total"] == 77
+    assert m["total"] == 82
     top = m["results"][0]
     assert top["match_score"] >= m["results"][-1]["match_score"]
     assert top["founder"]["startup"]["industry"] in ("AI / ML", "Developer Tools")

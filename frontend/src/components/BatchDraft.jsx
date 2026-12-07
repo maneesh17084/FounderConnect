@@ -43,7 +43,7 @@ export default function BatchDraft({ founders, onClose, onDone }) {
       <div className="glass-strong max-h-[85vh] w-full max-w-lg overflow-hidden rounded-3xl">
         <div className="flex items-center justify-between border-b border-slate-900/[.06] px-5 py-4">
           <h2 id="batch-title" className="flex items-center gap-2 font-semibold"><Sparkles className="size-4 text-brand-600" />Draft emails for {founders.length} founder{founders.length !== 1 && 's'}</h2>
-          <button onClick={onClose} disabled={running} className="text-slate-400 hover:text-slate-700 disabled:opacity-40" aria-label="Close"><X className="size-5" /></button>
+          <button onClick={onClose} disabled={running} className="text-slate-500 hover:text-slate-700 disabled:opacity-40" aria-label="Close"><X className="size-5" /></button>
         </div>
         <div className="space-y-4 px-5 py-4">
           {!done && !running && (
@@ -80,8 +80,8 @@ export default function BatchDraft({ founders, onClose, onDone }) {
                   {st === 'pending' ? <Loader2 className="size-4 animate-spin text-brand-500" />
                     : st === 'drafted' || st === 'kept' ? <CheckCircle2 className="size-4 text-green-600" />
                       : <Circle className="size-4 text-slate-300" />}
-                  <span className="flex-1 truncate">{f.name} <span className="text-slate-400">· {f.startup}</span></span>
-                  {st === 'kept' && <span className="text-xs text-slate-400">existing draft kept</span>}
+                  <span className="flex-1 truncate">{f.name} <span className="text-slate-500">· {f.startup}</span></span>
+                  {st === 'kept' && <span className="text-xs text-slate-500">existing draft kept</span>}
                   {st === 'drafted' && <span className="text-xs text-green-700">drafted</span>}
                 </li>
               )

@@ -17,7 +17,7 @@ emailing real founders.
 
 - Upload a CV (PDF/DOCX) or enter details manually, then review and edit the extracted profile. Like Mapped, it also asks what a CV leaves out: where you grew up, your school and what you do outside work.
 - Set preferences: role, industries, cities, stage, and what you're asking for (internship, full-time role or advice).
-- Get a ranked list of 77 founders at 34 startups. Each card has a score split into career fit and personal connection, matching skills and the top reasons, and can be re-sorted by personal connection.
+- Get a ranked list of 82 founders at 37 startups. Each card has a score split into career fit and personal connection, matching skills and the top reasons, and can be re-sorted by personal connection.
 - Open a founder profile: background, company, source links, a 7-part match breakdown, and the email-finding result.
 - Generate an email in three tones, edit it, preview it, and test-send it with the CV attached (opt-in; the file is kept only for this and can be removed).
 - Draft emails for many founders at once, then write a follow-up (after no reply) or a thank-you note (after a reply or meeting) in the same thread.
@@ -41,7 +41,7 @@ and fixed what they surfaced. Among the fixes: emails credited a project with te
 
 ## Data sourcing
 
-**Size: 34 startups, 77 founders.** The brief says a working approach on a real sample matters more than
+**Size: 37 startups, 82 founders.** The brief says a working approach on a real sample matters more than
 size, so I went for depth: every founder, role, prior company and education entry comes from a cited public page.
 
 **How I sourced it.**
@@ -49,12 +49,12 @@ size, so I went for depth: every founder, role, prior company and education entr
 1. Drew up a longlist of ~40 Indian startups I would want to work at, across AI, dev tools, fintech,
    spacetech, climate, health, edtech and consumer.
 2. For each, pulled the public Wikipedia article through the official MediaWiki API, which is allowed by
-   its terms. Companies without a usable article (Razorpay, Groww, Krutrim, Atlan, Practo, Licious, upGrad, Zetwerk, Juspay, Digantara and others) were **dropped** rather than filled from memory, as was Dream11, whose article does not say where it is based.
+   its terms. Companies without a usable article (Razorpay, Groww, Krutrim, Atlan, Practo, Licious, upGrad, Zetwerk, Juspay, Digantara and others) were **dropped** rather than filled from memory, as was Dream11, whose article does not say where it is based. For the early-stage top-up, 45 more candidates were looked up; most (GalaxEye, Exponent Energy, Log9, Battery Smart, Yulu, Kuku FM, Mindgrove, EtherealX, SatSure and others) have no article, Euler Motors' article is too short to use, and QNu Labs' article gives no funding stage to support an "early-stage" label. The ePlane Company was left out because its founder shares a name with an AgniKul co-founder already listed, and the sources do not say whether they are the same person.
 3. Extracted founder facts only from that text: names, roles, education, prior employers, founding story.
    Where the source doesn't state education, the field is left blank, and the UI says "not stated in source".
 4. Dropped companies headquartered outside India (Innovaccer, Gupshup, Uniphore) to stay on-brief. Where the source says a co-founder has left or stepped back (two at Cars24) or does not say who left (Delhivery), only the founders it clearly describes are listed.
 5. Recorded a `source_url` per startup and per founder, plus the official website and domain.
-6. `scripts/check_sources.py` re-verifies the dataset: every URL resolves, and every founder's name appears in their cited source (77/77 pass).
+6. `scripts/check_sources.py` re-verifies the dataset: every URL resolves, and every founder's name appears in their cited source (82/82 pass).
 
 **How I chose the ones I'd want to work at.** Three criteria, recorded per startup in a `selection_reason` column:
 
@@ -80,10 +80,10 @@ The goal is a probable work address per founder, with an honest confidence label
 | 5. Mailbox check | Paid verifier probes the top pattern, then falls back down the list | paid |
 | 6. Fallback | Email-finder API for addresses still unresolved or behind catch-all domains | paid |
 
-**Results on the real sample:** all 34 domains have valid MX records (77/77 founders are
-"domain valid, mailbox not confirmed"). Classified by the primary (highest-priority) MX host, 27 of 34 domains
+**Results on the real sample:** all 37 domains have valid MX records (82/82 founders are
+"domain valid, mailbox not confirmed"). Classified by the primary (highest-priority) MX host, 28 of 37 domains
 run on **Google Workspace**; Nykaa, Lenskart, PharmEasy and Policybazaar sit behind an email-security gateway
-(Proofpoint or Trend Micro), InMobi and OYO use Microsoft 365, and Skyroot uses Fortinet FortiMail. This matters for verification: Google Workspace normally rejects unknown mailboxes at
+(Proofpoint or Trend Micro), InMobi, OYO and Sarla Aviation use Microsoft 365, Bellatrix Aerospace uses Zoho Mail, and Skyroot uses Fortinet FortiMail. This matters for verification: Google Workspace normally rejects unknown mailboxes at
 SMTP `RCPT TO`, so a verifier can confirm or reject a guessed address with high confidence, unless the
 company has a catch-all route. Security gateways often accept every recipient at `RCPT TO` and bounce later,
 so for the four gateway domains a verifier will usually answer "accept-all / risky" rather than a clean yes or no.
@@ -93,7 +93,7 @@ outbound port 25 is usually blocked and results are unreliable (greylisting, IP 
 real people's inboxes from an assignment tool is poor etiquette. I also never label a pattern guess as
 "verified": a domain having MX records says nothing about whether `first@domain` exists. The statuses
 used are `published`, `mailbox_verified`, `domain_valid`, `no_mx`, `invalid` and `unchecked`, and every
-address also carries its source ("pattern inferred" for all 77 today), the method and the date it was checked.
+address also carries its source ("pattern inferred" for all 82 today), the method and the date it was checked.
 The MX results are stored with their date in `data/email_checks.json`, so a hosted cold start does not
 need live DNS. "Re-check" on a founder profile always runs a fresh lookup.
 
@@ -174,7 +174,7 @@ data/*.csv ──seed──▶ startups, founders, contacts
   test and explain; any module can be split out later behind the same interface.
 - **SQLite locally, PostgreSQL when hosted.** SQLite needs no server. On Vercel, setting `DATABASE_URL` to a
   free Neon or Supabase database switches to Postgres with no code change; the test suite passes on both.
-- **Matching is computed on request** (77 founders take milliseconds), so ranking is never stale after a profile edit.
+- **Matching is computed on request** (82 founders take milliseconds), so ranking is never stale after a profile edit.
 - **Graceful degradation everywhere:** no Ollama → labelled templates; no Docker/Mailpit → built-in SMTP
   catcher; no internet → `--no-dns` seeding. The app always runs end to end.
 - **Safety in the backend, not the UI:** the recipient allowlist, the status rules ("test sent" only after
@@ -197,8 +197,8 @@ of the UI and API (without the LLM) fits free tiers (e.g. a small VM or a free a
 
 ## Limitations and trade-offs
 
-- **Database size (77 founders).** Chosen deliberately: depth and verifiability over breadth. Sourcing is manual plus a script check; scaling it is the next job.
-- **The second batch leans late-stage.** The 12 startups added in December 2026 (Nykaa, Lenskart, PharmEasy, ShareChat, Ola Electric, Ola Consumer, Delhivery, InMobi, Cars24, Paytm, OYO, Policybazaar) are large, well-documented companies, because those are the ones with Wikipedia articles that name their founders. Early-stage teams are under-represented as a result; the stage filter and the stage preference let a student focus on them.
+- **Database size (82 founders).** Chosen deliberately: depth and verifiability over breadth. Sourcing is manual plus a script check; scaling it is the next job.
+- **The second batch leans late-stage.** The 12 startups added in December 2026 (Nykaa, Lenskart, PharmEasy, ShareChat, Ola Electric, Ola Consumer, Delhivery, InMobi, Cars24, Paytm, OYO, Policybazaar) are large, well-documented companies, because those are the ones with Wikipedia articles that name their founders. To balance this, three early-stage companies were added the same day (Sarla Aviation, Bellatrix Aerospace, Dhruva Space). "Early-stage" here means the cited source reports funding no later than Series A (Sarla, Bellatrix) or only angel rounds (Dhruva). Early-stage teams are still a minority (4 of 37), because few of them have Wikipedia articles yet; adding them from company websites and press, with the same source check, is the next step. The stage filter and the stage preference let a student focus on them.
 - **Skills and roles per startup are inferred** from the product domain, not from job posts (labelled in the UI).
 - **Hometown and school rarely match yet.** None of the cited founder sources state a hometown or high school, so these answers only count when a source mentions them, or (more weakly) when a startup is based in your hometown. Nothing is guessed. Their main use today is the personal line in friendly emails.
 - **Follow-ups and thank-you notes are templates**, not LLM output, so they can never claim what was said in a reply or a call; the user adds the specific detail.

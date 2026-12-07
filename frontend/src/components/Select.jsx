@@ -135,7 +135,7 @@ export default function Select({
         <span className="flex min-w-0 items-center gap-2">
           {selected?.dot && <span className={cx('size-2 shrink-0 rounded-full', DOTS[selected.dot] || selected.dot)} />}
           {selected?.icon && <selected.icon className="size-4 shrink-0 text-brand-600" />}
-          <span className={cx('truncate', !selected && 'text-slate-400')}>{selected ? selected.label : placeholder}</span>
+          <span className={cx('truncate', !selected && 'text-slate-500')}>{selected ? selected.label : placeholder}</span>
         </span>
         <ChevronDown className={cx('size-4 shrink-0 text-slate-400 transition-transform duration-200', open && 'rotate-180 text-brand-600')} />
       </button>
@@ -153,13 +153,13 @@ export default function Select({
             </div>
           )}
           <ul id={listId} role="listbox" aria-label={label} className="overflow-y-auto overscroll-contain" style={{ maxHeight: pos.maxH - (canSearch ? 44 : 0) }}>
-            {shown.length === 0 && <li className="px-3 py-2 text-sm text-slate-400">No matches</li>}
+            {shown.length === 0 && <li className="px-3 py-2 text-sm text-slate-500">No matches</li>}
             {shown.map((o, i) => {
               const header = o.group && o.group !== shown[i - 1]?.group ? o.group : null
               const isSel = o.value === value
               return (
                 <li key={`${o.group || ''}${o.value}`} role="presentation">
-                  {header && <div className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">{header}</div>}
+                  {header && <div className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">{header}</div>}
                   <div id={`${listId}-${i}`} data-index={i} role="option" aria-selected={isSel}
                     onMouseEnter={() => setActive(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => choose(o)}
                     className={cx('flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition-colors',

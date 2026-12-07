@@ -39,8 +39,10 @@ export function DemoVideoModal({ open, onClose }) {
 export function DemoVideoThumb({ onOpen }) {
   return (
     <button onClick={onOpen} className="group relative block w-full glass overflow-hidden rounded-[28px] p-1.5"
-      aria-label="Play the how-it-works video">
-      <img src={DEMO_POSTER} alt="FounderConnect app showing ranked founders" className="aspect-video w-full rounded-[22px] object-cover" loading="lazy" />
+      aria-label="Watch how it works: two-minute video">
+      <img src={DEMO_POSTER} alt="" className="aspect-video w-full rounded-[22px] object-cover" loading="lazy" decoding="async"
+        srcSet="/demo/founderconnect-demo-poster-800.webp 800w, /demo/founderconnect-demo-poster-1280.webp 1280w"
+        sizes="(min-width: 1024px) 560px, 100vw" width="1280" height="720" />
       <span className="absolute inset-0 flex items-center justify-center bg-slate-900/10 transition group-hover:bg-slate-900/25">
         <span className="flex items-center gap-2 glass-strong rounded-full px-5 py-3 text-sm font-semibold text-brand-700 shadow-lg transition group-hover:scale-105">
           <Play className="size-5 fill-brand-600 text-brand-600" /> Watch how it works

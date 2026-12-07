@@ -149,8 +149,8 @@ export default function FounderProfile() {
           <Section title="About the founder" icon={Users} aside={<Source url={f.source_url} />}>
             <p className="text-sm leading-relaxed text-slate-700">{f.background}</p>
             <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-              <div><dt className="text-xs text-slate-500">Education</dt><dd>{f.education || <span className="text-slate-400">Not stated in source</span>}</dd></div>
-              <div><dt className="text-xs text-slate-500">Previously</dt><dd>{f.previous_companies.join(', ') || <span className="text-slate-400">Not stated in source</span>}</dd></div>
+              <div><dt className="text-xs text-slate-500">Education</dt><dd>{f.education || <span className="text-slate-500">Not stated in source</span>}</dd></div>
+              <div><dt className="text-xs text-slate-500">Previously</dt><dd>{f.previous_companies.join(', ') || <span className="text-slate-500">Not stated in source</span>}</dd></div>
             </dl>
             {f.cofounders?.length > 0 && (
               <div className="mt-4 border-t border-slate-900/[.06] pt-3 text-sm">
@@ -191,8 +191,8 @@ export default function FounderProfile() {
                 {COMPONENTS.map(([k, label, w]) => (
                   <div key={k}>
                     <div className="mb-1 flex justify-between text-xs">
-                      <span className="text-slate-600">{label} <span className="text-slate-400">({w}%)</span></span>
-                      <span className="font-medium">{m.components[k] == null ? <span className="text-slate-400">n/a</span> : m.components[k]}</span>
+                      <span className="text-slate-600">{label} <span className="text-slate-500">({w}%)</span></span>
+                      <span className="font-medium">{m.components[k] == null ? <span className="text-slate-500">n/a</span> : m.components[k]}</span>
                     </div>
                     <Bar value={m.components[k]} />
                   </div>
@@ -215,9 +215,9 @@ export default function FounderProfile() {
               </div>
             )}
             <dl className="mt-3 space-y-1 text-xs">
-              {f.contact.source_label && <div className="flex gap-2"><dt className="w-16 shrink-0 text-slate-400">Source</dt><dd className="text-slate-700">{f.contact.source_label}</dd></div>}
-              {f.contact.method && <div className="flex gap-2"><dt className="w-16 shrink-0 text-slate-400">Method</dt><dd className="text-slate-700">{f.contact.method}</dd></div>}
-              <div className="flex gap-2"><dt className="w-16 shrink-0 text-slate-400">Checked</dt><dd className="text-slate-700">{f.contact.checked_at ? new Date(f.contact.checked_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : 'not yet'}</dd></div>
+              {f.contact.source_label && <div className="flex gap-2"><dt className="w-16 shrink-0 text-slate-500">Source</dt><dd className="text-slate-700">{f.contact.source_label}</dd></div>}
+              {f.contact.method && <div className="flex gap-2"><dt className="w-16 shrink-0 text-slate-500">Method</dt><dd className="text-slate-700">{f.contact.method}</dd></div>}
+              <div className="flex gap-2"><dt className="w-16 shrink-0 text-slate-500">Checked</dt><dd className="text-slate-700">{f.contact.checked_at ? new Date(f.contact.checked_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : 'not yet'}</dd></div>
             </dl>
             {f.contact.mx_hosts.length > 0 && (
               <p className="mt-2 text-xs text-slate-500">Mail servers: <span className="font-mono">{f.contact.mx_hosts.slice(0, 2).join(', ')}</span></p>
