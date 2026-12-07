@@ -148,7 +148,7 @@ with sync_playwright() as p:
 
     # --- 3. Ranked founders
     pg.wait_for_selector("article", timeout=20000)
-    caption("3 · 52 founders, ranked for you", "Every match explains why: skills, shared college or employer, interests")
+    caption("3 · 77 founders, ranked for you", "Every match explains why: skills, shared college or employer, interests")
     pause(1.5)
     move_to(pg.locator("article").first.get_by_text("Why they're relevant to you"))
     pause(2.2)

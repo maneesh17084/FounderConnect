@@ -42,8 +42,9 @@ ADJACENT = {
 
 RELATED_INDUSTRIES = {
     "SaaS": {"Developer Tools", "AI / ML"}, "Developer Tools": {"SaaS", "AI / ML"},
-    "AI / ML": {"SaaS", "Developer Tools"}, "E-commerce": {"Consumer Services", "Mobility"},
-    "Consumer Services": {"E-commerce"}, "Mobility": {"E-commerce", "ClimateTech"},
+    "AI / ML": {"SaaS", "Developer Tools"}, "E-commerce": {"Consumer Services", "Mobility", "Logistics"},
+    "Consumer Services": {"E-commerce"}, "Mobility": {"E-commerce", "ClimateTech", "Logistics"},
+    "Logistics": {"E-commerce", "Mobility"},
     "ClimateTech": {"Mobility", "SpaceTech"}, "SpaceTech": {"ClimateTech"},
     "FinTech": {"SaaS"}, "HealthTech": {"AI / ML"}, "EdTech": {"AI / ML"},
 }

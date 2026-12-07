@@ -119,7 +119,9 @@ def check_domain(domain: str, timeout: float = 4.0) -> tuple[str, list[str]]:
 
     try:
         answers = dns.resolver.resolve(domain, "MX", lifetime=timeout)
-        hosts = sorted({str(r.exchange).rstrip(".").lower() for r in answers if str(r.exchange) not in (".", "")})
+        # Keep MX priority order (lowest preference first): the primary host is the one that answers RCPT TO.
+        ranked = sorted((r.preference, str(r.exchange).rstrip(".").lower()) for r in answers if str(r.exchange) not in (".", ""))
+        hosts = list(dict.fromkeys(h for _, h in ranked))
         result = ("domain_valid", hosts) if hosts else ("no_mx", [])
     except dns.resolver.NXDOMAIN:
         result = ("invalid", [])
@@ -133,7 +135,8 @@ def check_domain(domain: str, timeout: float = 4.0) -> tuple[str, list[str]]:
 
 
 def mail_provider(mx_hosts: list[str]) -> str:
-    joined = " ".join(mx_hosts)
+    """Classify by the primary (highest-priority) MX host; a backup host does not change who answers first."""
+    joined = mx_hosts[0] if mx_hosts else ""
     if "google" in joined:
         return "Google Workspace"
     if "outlook" in joined or "microsoft" in joined:
@@ -142,8 +145,8 @@ def mail_provider(mx_hosts: list[str]) -> str:
         return "Zoho Mail"
     if "fortimail" in joined:
         return "Fortinet FortiMail"
-    if "pphosted" in joined or "mimecast" in joined or "barracuda" in joined:
-        return "Security gateway (Proofpoint/Mimecast/Barracuda)"
+    if any(k in joined for k in ("pphosted", "mimecast", "barracuda", "trendmicro")):
+        return "Security gateway (Proofpoint/Mimecast/Barracuda/Trend Micro)"
     return "Other" if mx_hosts else ""
 
 

@@ -104,7 +104,7 @@ vercel --prod
 
 What changes on Vercel (the app detects the `VERCEL` environment variable itself):
 - **Database:** SQLite lives in `/tmp`, so it is per-instance and resets when the instance goes idle.
-  The 22 startups and 52 founders are re-seeded on every cold start from the CSVs and the MX snapshot
+  The 34 startups and 77 founders are re-seeded on every cold start from the CSVs and the MX snapshot
   (no live DNS, under a second), and the sidebar warns users that their profile may reset.
   **For persistent data (recommended):** create a free Postgres database (Neon or Supabase), copy its
   connection string and set it as `DATABASE_URL` in *Project → Settings → Environment Variables*, then
@@ -121,7 +121,7 @@ What changes on Vercel (the app detects the `VERCEL` environment variable itself
 ## Tests
 ```bash
 cd backend
-pytest -q                        # 23 tests: parser, skills, matching, email rules, sessions, CV, follow-ups, analytics, full API flow
+pytest -q                        # 30 tests: parser, skills, matching, email rules, sessions, CV, follow-ups, analytics, full API flow
 python ../scripts/check_sources.py   # verifies every source URL and that each founder is named in it
 ```
 The flow test uploads the sample CV and walks the whole flow: preferences, ranking, re-ranking after
@@ -147,8 +147,8 @@ backend/app/
     email_sender.py     SMTP with hard recipient allowlist
     dev_inbox.py        built-in SMTP catcher for local test sends
 frontend/src/           React + Vite + Tailwind; pages/ and components/
-data/startups.csv       22 Indian startups (sourced, with selection reason)
-data/founders.csv       52 founders (every fact from the cited source)
+data/startups.csv       34 Indian startups (sourced, with selection reason)
+data/founders.csv       77 founders (every fact from the cited source)
 scripts/                check_sources.py, make_sample_resume.py, record_demo.py (re-records the How-it-works video)
 ```
 

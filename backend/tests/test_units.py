@@ -206,3 +206,22 @@ def test_role_article_in_email_ask():
     assert "as an AI Engineer intern" in _ask_phrase("internship", "AI Engineer", "Acme")
     assert "in a Backend Engineer role" in _ask_phrase("full-time", "Backend Engineer", "Acme")
     assert "as a UX Designer intern" in _ask_phrase("internship", "UX Designer", "Acme")
+
+
+def test_ensure_seeded_tops_up_an_outdated_database(client):
+    """A database seeded from an older, smaller CSV picks up new founders on the next start."""
+    from app.database import SessionLocal
+    from app.models import Contact, Founder
+    from app.seed import ensure_seeded, load_csv
+
+    db = SessionLocal()
+    last = db.get(Founder, max(int(r["id"]) for r in load_csv("founders.csv")))
+    db.query(Contact).filter_by(founder_id=last.id).delete()
+    db.delete(last)
+    db.commit()
+    before = db.query(Founder).count()
+    db.close()
+    ensure_seeded()
+    db = SessionLocal()
+    assert db.query(Founder).count() == before + 1 == len(load_csv("founders.csv"))
+    db.close()

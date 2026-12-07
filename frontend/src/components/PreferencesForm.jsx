@@ -3,7 +3,7 @@ import Select from './Select'
 import { cx } from './ui'
 
 export const INDUSTRIES = ['AI / ML', 'Developer Tools', 'SaaS', 'FinTech', 'E-commerce', 'EdTech', 'HealthTech',
-  'ClimateTech', 'SpaceTech', 'Mobility', 'Consumer Services']
+  'ClimateTech', 'SpaceTech', 'Mobility', 'Logistics', 'Consumer Services']
 // Grouped for the role picker. Every role maps to a role family in backend matching (ROLE_FAMILIES).
 export const ROLE_OPTIONS = [
   ['Engineering', 'Full-Stack Developer', 'Web apps end to end'],

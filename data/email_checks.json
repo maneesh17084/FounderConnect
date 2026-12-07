@@ -1,43 +1,55 @@
 {
-  "checked_at": "2026-12-05T14:19:00+00:00",
+  "checked_at": "2026-12-07T04:39:03+00:00",
   "method": "DNS MX lookup (dnspython); no SMTP probing",
   "domains": {
     "agnikul.in": {
       "status": "domain_valid",
       "mx_hosts": [
+        "aspmx.l.google.com",
         "alt1.aspmx.l.google.com",
         "alt2.aspmx.l.google.com",
         "alt3.aspmx.l.google.com",
-        "alt4.aspmx.l.google.com",
-        "aspmx.l.google.com"
+        "alt4.aspmx.l.google.com"
       ],
       "provider": "Google Workspace",
-      "checked_at": "2026-12-05T14:18:59+00:00"
+      "checked_at": "2026-12-07T04:39:03+00:00"
     },
     "atherenergy.com": {
       "status": "domain_valid",
       "mx_hosts": [
+        "aspmx.l.google.com",
         "alt1.aspmx.l.google.com",
         "alt2.aspmx.l.google.com",
         "alt3.aspmx.l.google.com",
-        "alt4.aspmx.l.google.com",
-        "aspmx.l.google.com"
+        "alt4.aspmx.l.google.com"
       ],
       "provider": "Google Workspace",
-      "checked_at": "2026-12-05T14:18:59+00:00"
+      "checked_at": "2026-12-07T04:39:03+00:00"
     },
     "browserstack.com": {
       "status": "domain_valid",
       "mx_hosts": [
+        "smtp.google.com",
+        "aspmx.l.google.com",
         "alt1.aspmx.l.google.com",
         "alt2.aspmx.l.google.com",
-        "aspmx.l.google.com",
         "aspmx2.googlemail.com",
-        "aspmx3.googlemail.com",
-        "smtp.google.com"
+        "aspmx3.googlemail.com"
       ],
       "provider": "Google Workspace",
-      "checked_at": "2026-12-05T14:18:59+00:00"
+      "checked_at": "2026-12-07T04:39:03+00:00"
+    },
+    "cars24.com": {
+      "status": "domain_valid",
+      "mx_hosts": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "checked_at": "2026-12-07T04:39:03+00:00"
     },
     "cred.club": {
       "status": "domain_valid",
@@ -45,55 +57,148 @@
         "smtp.google.com"
       ],
       "provider": "Google Workspace",
-      "checked_at": "2026-12-05T14:18:59+00:00"
+      "checked_at": "2026-12-07T04:39:03+00:00"
+    },
+    "delhivery.com": {
+      "status": "domain_valid",
+      "mx_hosts": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "checked_at": "2026-12-07T04:39:03+00:00"
     },
     "freshworks.com": {
       "status": "domain_valid",
       "mx_hosts": [
+        "aspmx.l.google.com",
         "alt1.aspmx.l.google.com",
         "alt2.aspmx.l.google.com",
-        "aspmx.l.google.com",
         "aspmx2.googlemail.com",
         "aspmx3.googlemail.com"
       ],
       "provider": "Google Workspace",
-      "checked_at": "2026-12-05T14:18:59+00:00"
+      "checked_at": "2026-12-07T04:39:03+00:00"
     },
     "haptik.ai": {
       "status": "domain_valid",
       "mx_hosts": [
+        "aspmx.l.google.com",
         "alt1.aspmx.l.google.com",
         "alt2.aspmx.l.google.com",
         "alt3.aspmx.l.google.com",
-        "alt4.aspmx.l.google.com",
-        "aspmx.l.google.com"
+        "alt4.aspmx.l.google.com"
       ],
       "provider": "Google Workspace",
-      "checked_at": "2026-12-05T14:18:59+00:00"
+      "checked_at": "2026-12-07T04:39:03+00:00"
+    },
+    "inmobi.com": {
+      "status": "domain_valid",
+      "mx_hosts": [
+        "inmobi-com.mail.protection.outlook.com"
+      ],
+      "provider": "Microsoft 365",
+      "checked_at": "2026-12-07T04:39:03+00:00"
+    },
+    "lenskart.com": {
+      "status": "domain_valid",
+      "mx_hosts": [
+        "mxa-00ac8d01.gslb.pphosted.com",
+        "mxb-00ac8d01.gslb.pphosted.com"
+      ],
+      "provider": "Security gateway (Proofpoint/Mimecast/Barracuda/Trend Micro)",
+      "checked_at": "2026-12-07T04:39:03+00:00"
     },
     "meesho.com": {
       "status": "domain_valid",
       "mx_hosts": [
+        "aspmx.l.google.com",
         "alt1.aspmx.l.google.com",
         "alt2.aspmx.l.google.com",
-        "aspmx.l.google.com",
         "aspmx2.googlemail.com",
         "aspmx3.googlemail.com"
       ],
       "provider": "Google Workspace",
-      "checked_at": "2026-12-05T14:18:59+00:00"
+      "checked_at": "2026-12-07T04:39:03+00:00"
+    },
+    "nykaa.com": {
+      "status": "domain_valid",
+      "mx_hosts": [
+        "mxa-00a39001.gslb.pphosted.com",
+        "mxb-00a39001.gslb.pphosted.com"
+      ],
+      "provider": "Security gateway (Proofpoint/Mimecast/Barracuda/Trend Micro)",
+      "checked_at": "2026-12-07T04:39:03+00:00"
+    },
+    "olacabs.com": {
+      "status": "domain_valid",
+      "mx_hosts": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "aspmx2.googlemail.com",
+        "aspmx3.googlemail.com"
+      ],
+      "provider": "Google Workspace",
+      "checked_at": "2026-12-07T04:39:03+00:00"
+    },
+    "olaelectric.com": {
+      "status": "domain_valid",
+      "mx_hosts": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "checked_at": "2026-12-07T04:39:03+00:00"
+    },
+    "oyorooms.com": {
+      "status": "domain_valid",
+      "mx_hosts": [
+        "oyorooms-com.mail.protection.outlook.com"
+      ],
+      "provider": "Microsoft 365",
+      "checked_at": "2026-12-07T04:39:03+00:00"
+    },
+    "paytm.com": {
+      "status": "domain_valid",
+      "mx_hosts": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "aspmx2.googlemail.com",
+        "aspmx3.googlemail.com",
+        "aspmx4.googlemail.com",
+        "aspmx5.googlemail.com"
+      ],
+      "provider": "Google Workspace",
+      "checked_at": "2026-12-07T04:39:03+00:00"
+    },
+    "pharmeasy.in": {
+      "status": "domain_valid",
+      "mx_hosts": [
+        "mxa-00a60201.gslb.pphosted.com",
+        "mxb-00a60201.gslb.pphosted.com"
+      ],
+      "provider": "Security gateway (Proofpoint/Mimecast/Barracuda/Trend Micro)",
+      "checked_at": "2026-12-07T04:39:03+00:00"
     },
     "phonepe.com": {
       "status": "domain_valid",
       "mx_hosts": [
+        "aspmx.l.google.com",
         "alt1.aspmx.l.google.com",
         "alt2.aspmx.l.google.com",
         "alt3.aspmx.l.google.com",
-        "alt4.aspmx.l.google.com",
-        "aspmx.l.google.com"
+        "alt4.aspmx.l.google.com"
       ],
       "provider": "Google Workspace",
-      "checked_at": "2026-12-05T14:19:00+00:00"
+      "checked_at": "2026-12-07T04:39:03+00:00"
     },
     "pixxel.space": {
       "status": "domain_valid",
@@ -101,45 +206,59 @@
         "smtp.google.com"
       ],
       "provider": "Google Workspace",
-      "checked_at": "2026-12-05T14:19:00+00:00"
+      "checked_at": "2026-12-07T04:39:03+00:00"
+    },
+    "policybazaar.com": {
+      "status": "domain_valid",
+      "mx_hosts": [
+        "pbpartner.in.tmes-in.trendmicro.com",
+        "aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "mx9.policybazaar.com"
+      ],
+      "provider": "Security gateway (Proofpoint/Mimecast/Barracuda/Trend Micro)",
+      "checked_at": "2026-12-07T04:39:03+00:00"
     },
     "postman.com": {
       "status": "domain_valid",
       "mx_hosts": [
+        "aspmx.l.google.com",
         "alt1.aspmx.l.google.com",
         "alt2.aspmx.l.google.com",
         "alt3.aspmx.l.google.com",
-        "alt4.aspmx.l.google.com",
-        "aspmx.l.google.com"
+        "alt4.aspmx.l.google.com"
       ],
       "provider": "Google Workspace",
-      "checked_at": "2026-12-05T14:19:00+00:00"
+      "checked_at": "2026-12-07T04:39:03+00:00"
     },
     "pw.live": {
       "status": "domain_valid",
       "mx_hosts": [
+        "aspmx.l.google.com",
         "alt1.aspmx.l.google.com",
         "alt2.aspmx.l.google.com",
         "alt3.aspmx.l.google.com",
         "alt4.aspmx.l.google.com",
-        "aspmx.l.google.com",
         "inbound.mailersend.net"
       ],
       "provider": "Google Workspace",
-      "checked_at": "2026-12-05T14:19:00+00:00"
+      "checked_at": "2026-12-07T04:39:03+00:00"
     },
     "rapido.bike": {
       "status": "domain_valid",
       "mx_hosts": [
+        "aspmx.l.google.com",
         "alt1.aspmx.l.google.com",
         "alt2.aspmx.l.google.com",
         "alt3.aspmx.l.google.com",
         "alt4.aspmx.l.google.com",
-        "aspmx.l.google.com",
         "inbound-smtp.eu-west-1.amazonaws.com"
       ],
       "provider": "Google Workspace",
-      "checked_at": "2026-12-05T14:19:00+00:00"
+      "checked_at": "2026-12-07T04:39:03+00:00"
     },
     "sarvam.ai": {
       "status": "domain_valid",
@@ -147,7 +266,19 @@
         "smtp.google.com"
       ],
       "provider": "Google Workspace",
-      "checked_at": "2026-12-05T14:19:00+00:00"
+      "checked_at": "2026-12-07T04:39:03+00:00"
+    },
+    "sharechat.com": {
+      "status": "domain_valid",
+      "mx_hosts": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "checked_at": "2026-12-07T04:39:03+00:00"
     },
     "skyroot.in": {
       "status": "domain_valid",
@@ -156,70 +287,70 @@
         "skyroot-in-2.fortimailcloud.com",
         "skyroot-in.mail.protection.outlook.com"
       ],
-      "provider": "Microsoft 365",
-      "checked_at": "2026-12-05T14:19:00+00:00"
+      "provider": "Fortinet FortiMail",
+      "checked_at": "2026-12-07T04:39:03+00:00"
     },
     "swiggy.com": {
       "status": "domain_valid",
       "mx_hosts": [
+        "aspmx.l.google.com",
         "alt1.aspmx.l.google.com",
         "alt2.aspmx.l.google.com",
         "alt3.aspmx.l.google.com",
         "alt4.aspmx.l.google.com",
-        "aspmx.l.google.com",
         "inbound-smtp.us-east-1.amazonaws.com"
       ],
       "provider": "Google Workspace",
-      "checked_at": "2026-12-05T14:19:00+00:00"
+      "checked_at": "2026-12-07T04:39:03+00:00"
     },
     "ultrahuman.com": {
       "status": "domain_valid",
       "mx_hosts": [
+        "aspmx.l.google.com",
         "alt1.aspmx.l.google.com",
         "alt2.aspmx.l.google.com",
         "alt3.aspmx.l.google.com",
         "alt4.aspmx.l.google.com",
-        "aspmx.l.google.com",
         "tpgzqpfbcofjvk3bogble33kxnbczfyvpnn5fuf7hcx3o6ufzqzq.mx-verification.google.com"
       ],
       "provider": "Google Workspace",
-      "checked_at": "2026-12-05T14:19:00+00:00"
+      "checked_at": "2026-12-07T04:39:03+00:00"
     },
     "unacademy.com": {
       "status": "domain_valid",
       "mx_hosts": [
+        "aspmx.l.google.com",
         "alt1.aspmx.l.google.com",
         "alt2.aspmx.l.google.com",
-        "aspmx.l.google.com",
         "aspmx2.googlemail.com",
         "aspmx3.googlemail.com"
       ],
       "provider": "Google Workspace",
-      "checked_at": "2026-12-05T14:19:00+00:00"
+      "checked_at": "2026-12-07T04:39:03+00:00"
     },
     "urbancompany.com": {
       "status": "domain_valid",
       "mx_hosts": [
+        "aspmx.l.google.com",
         "alt1.aspmx.l.google.com",
         "alt2.aspmx.l.google.com",
-        "aspmx.l.google.com",
         "aspmx2.googlemail.com",
         "aspmx3.googlemail.com"
       ],
       "provider": "Google Workspace",
-      "checked_at": "2026-12-05T14:19:00+00:00"
+      "checked_at": "2026-12-07T04:39:03+00:00"
     },
     "yellow.ai": {
       "status": "domain_valid",
       "mx_hosts": [
+        "aspmx.l.google.com",
         "alt1.aspmx.l.google.com",
         "alt2.aspmx.l.google.com",
         "alt3.aspmx.l.google.com",
-        "alt4.aspmx.l.google.com",
-        "aspmx.l.google.com"
+        "alt4.aspmx.l.google.com"
       ],
       "provider": "Google Workspace",
-      "checked_at": "2026-12-05T14:19:00+00:00"
+      "checked_at": "2026-12-07T04:39:03+00:00"
     },
     "zeptonow.com": {
       "status": "domain_valid",
@@ -227,31 +358,31 @@
         "smtp.google.com"
       ],
       "provider": "Google Workspace",
-      "checked_at": "2026-12-05T14:19:00+00:00"
+      "checked_at": "2026-12-07T04:39:03+00:00"
     },
     "zerodha.com": {
       "status": "domain_valid",
       "mx_hosts": [
+        "aspmx.l.google.com",
         "alt1.aspmx.l.google.com",
         "alt2.aspmx.l.google.com",
-        "aspmx.l.google.com",
         "aspmx2.googlemail.com",
         "aspmx3.googlemail.com"
       ],
       "provider": "Google Workspace",
-      "checked_at": "2026-12-05T14:19:00+00:00"
+      "checked_at": "2026-12-07T04:39:03+00:00"
     },
     "zomato.com": {
       "status": "domain_valid",
       "mx_hosts": [
+        "aspmx.l.google.com",
         "alt1.aspmx.l.google.com",
         "alt2.aspmx.l.google.com",
         "alt3.aspmx.l.google.com",
-        "alt4.aspmx.l.google.com",
-        "aspmx.l.google.com"
+        "alt4.aspmx.l.google.com"
       ],
       "provider": "Google Workspace",
-      "checked_at": "2026-12-05T14:19:00+00:00"
+      "checked_at": "2026-12-07T04:39:03+00:00"
     }
   }
 }

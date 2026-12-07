@@ -1,6 +1,7 @@
 """Model -> plain dict helpers shared by routes and services."""
 from .models import Candidate, Contact, Founder, Outreach, Startup
 from .services.email_finder import STATUSES
+from .services.email_finder import mail_provider
 
 
 def startup_dict(s: Startup) -> dict:
@@ -30,7 +31,8 @@ def contact_dict(c: Contact | None) -> dict:
         "status": c.status, "status_label": STATUSES.get(c.status, c.status), "best_guess": c.best_guess,
         "candidates": c.candidates or [], "email_source": c.email_source, "domain": c.domain,
         "source_label": EMAIL_SOURCE_LABELS.get(c.email_source, c.email_source), "method": EMAIL_METHOD,
-        "mx_hosts": c.mx_hosts or [], "notes": c.notes, "checked_at": c.checked_at.isoformat() if c.checked_at else None,
+        "mx_hosts": c.mx_hosts or [], "provider": mail_provider(c.mx_hosts or []),
+        "notes": c.notes, "checked_at": c.checked_at.isoformat() if c.checked_at else None,
     }
 
 

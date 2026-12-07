@@ -113,13 +113,16 @@ def write_snapshot() -> dict:
 
 
 def ensure_seeded():
+    """Seed an empty database, and re-seed one whose dataset is out of date (for example a persistent
+    Postgres database after new founders were added to the CSVs). Seeding upserts by id and never
+    touches candidates or outreach, so this is safe on every start."""
     create_schema()
     db = SessionLocal()
     try:
-        empty = db.query(Startup).count() == 0
+        counts = (db.query(Startup).count(), db.query(Founder).count())
     finally:
         db.close()
-    if empty:
+    if counts != (len(load_csv("startups.csv")), len(load_csv("founders.csv"))):
         seed()
 
 

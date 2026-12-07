@@ -12,8 +12,9 @@ const STEPS = [
   ['Candidate addresses', 'Common founder patterns: first@, first.last@, firstlast@, flast@ …'],
   ['Syntax check', 'RFC validation with email-validator.'],
   ['Domain check', 'Live DNS MX lookup: does the domain accept mail, and which provider hosts it?'],
-  ['Mailbox check', 'Not run here: probing from a home IP is unreliable (port 25 is usually blocked) and pings real people’s inboxes. 21 of 22 domains use Google Workspace, which rejects unknown mailboxes, so a paid verifier (~$2–8 per 1,000) can confirm them in production.'],
+  ['Mailbox check', (g, n) => `Not run here: probing from a home IP is unreliable (port 25 is usually blocked) and pings real people’s inboxes. ${g} of ${n} domains use Google Workspace, which rejects unknown mailboxes, so a paid verifier (~$2–8 per 1,000) can confirm them in production.`],
 ]
+const shortProvider = (p) => (p || 'Unknown').replace(/ \(.*\)$/, '')
 
 export default function DataSources() {
   const [founders, setFounders] = useState(null)
@@ -36,7 +37,10 @@ export default function DataSources() {
   if (error) return <ErrorBox>{error}</ErrorBox>
   if (!founders) return <Spinner label="Loading dataset…" />
   const statusCounts = founders.reduce((a, f) => ({ ...a, [f.contact.status_label]: (a[f.contact.status_label] || 0) + 1 }), {})
-  const providers = new Set(founders.map((f) => f.contact.mx_hosts.join(' ').includes('google') ? 'Google Workspace' : f.contact.mx_hosts.length ? 'Other' : 'Unknown'))
+  // One vote per company domain, classified by its primary MX host (backend mail_provider).
+  const domainProvider = new Map(founders.map((f) => [f.startup.domain, shortProvider(f.contact.provider)]))
+  const providerCounts = [...domainProvider.values()].reduce((a, p) => ({ ...a, [p]: (a[p] || 0) + 1 }), {})
+  const providers = Object.entries(providerCounts).sort((a, b) => b[1] - a[1])
 
   return (
     <div>
@@ -52,7 +56,7 @@ export default function DataSources() {
         <Card className="p-5">
           <div className="text-sm text-slate-500">Email pipeline results</div>
           {Object.entries(statusCounts).map(([k, v]) => <div key={k} className="mt-1 text-sm"><span className="font-semibold">{v}</span> · {k}</div>)}
-          <div className="mt-1 text-xs text-slate-500">Mail providers seen: {[...providers].join(', ')}</div>
+          <div className="mt-1 text-xs text-slate-500">Mail providers (by domain): {providers.map(([p, n]) => `${p} (${n})`).join(' · ')}</div>
         </Card>
       </div>
 
@@ -62,7 +66,7 @@ export default function DataSources() {
           {STEPS.map(([t, d], i) => (
             <li key={t} className="rounded-xl bg-white/45 p-3">
               <div className="flex items-center gap-2 text-sm font-medium"><span className="flex size-5 items-center justify-center rounded-full bg-brand-600 text-[11px] text-white">{i + 1}</span>{t}</div>
-              <p className="mt-1 text-xs text-slate-600">{d}</p>
+              <p className="mt-1 text-xs text-slate-600">{typeof d === 'function' ? d(providerCounts['Google Workspace'] || 0, domainProvider.size) : d}</p>
             </li>
           ))}
         </ol>
